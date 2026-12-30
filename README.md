@@ -2,7 +2,7 @@
 
 Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
 
-[Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.5.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.5.0-alpha)
+[PulsePad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.5.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.5.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -144,3 +144,10 @@ Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zone
 Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs PulsePad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
 
 Before stable release test Mac and Windows separately. Verify idle launch, permission denial, canceled selection, timeout, two sticks plus buttons, trigger ranges, switching apps while holding a button, screen lock, Bluetooth loss and reconnection. Check normal phone accessories afterwards. Measure end-to-end latency with high-speed video of touch and host response across repeated trials.
+
+
+## Website
+
+The project website uses Next.js and Three.js. Edit site.jsx for copy, setup steps and links, phone.jsx for the 3D handset, and site.css for responsive styling. The on-screen controller is a rendered preview. It does not pair with a computer.
+
+Use Node.js 22 or newer. Run `npm install` then `npm run build`. site-build.mjs exports a static page and embeds the compiled scripts and styles in index.html. Commit the regenerated index.html alongside changes to the source. GitHub Pages serves the root of main. Keep .nojekyll in place.

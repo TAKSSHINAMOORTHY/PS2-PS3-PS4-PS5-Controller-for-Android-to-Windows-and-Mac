@@ -6,3 +6,8 @@ __pycache__/
 *.dylib
 .DS_Store
 PulsePad-source.zip
+
+node_modules/
+.next/
+out/
+pages/

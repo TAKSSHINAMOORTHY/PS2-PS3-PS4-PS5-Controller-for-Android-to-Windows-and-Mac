@@ -1,0 +1,14 @@
+import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
+fs.mkdirSync('pages',{recursive:true})
+fs.writeFileSync('pages/index.jsx',"export {default} from '../site'\n")
+fs.writeFileSync('pages/_app.jsx',"import '../site.css'; export default function App({Component,pageProps}){return <Component {...pageProps}/>}")
+execFileSync(process.execPath,['node_modules/next/dist/bin/next','build','--webpack'],{stdio:'inherit',env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}})
+// Keep the Pages deployment portable across project paths, including offline previews.
+let html=fs.readFileSync('out/index.html','utf8')
+const read=path=>fs.readFileSync('out'+path,'utf8')
+html=html.replace(/<link[^>]*href="(\/_next\/[^"]+\.css)"[^>]*>/g,(tag,path)=>tag.includes('stylesheet')?'<style>'+read(path)+'</style>':'')
+let scripts=""
+html=html.replace(/<script[^>]*src="(\/_next\/[^"]+)"[^>]*><\/script>/g,(tag,path)=>{if(!tag.includes('noModule'))scripts+='<script>'+read(path).replace(/<\/script/gi,'<\\/script')+'</script>';return ''})
+html=html.replace('</body>',()=>scripts+'</body>').replace('<html>','<html lang="en">')
+fs.writeFileSync('index.html',html)
