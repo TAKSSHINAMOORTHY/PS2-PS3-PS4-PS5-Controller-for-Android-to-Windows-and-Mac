@@ -8,8 +8,6 @@ class Layout {
     final float[] size=new float[16], gain=new float[16];
     final boolean[] zones=new boolean[2];
     int selected;
-    boolean start,select;
-    boolean visible(int i){return i==6?select:i==7?start:true;}
     Layout(){ Arrays.fill(size,1); Arrays.fill(gain,1); }
     boolean chosen(int i){return (selected&(1<<i))!=0;}
     boolean stick(int i){return i==13||i==14;}
@@ -22,7 +20,6 @@ class Layout {
             int best=-1;
             double nearest=Double.MAX_VALUE;
             for(int i=0;i<16;i++){
-                if(!visible(i))continue;
                 if(!edit && stick(i) && zones[i-13])continue;
                 float dx=Math.abs(x[i]-a),dy=Math.abs(y[i]-b);
                 float extra=pass==0||i>=11?0:20*(gain[i]-.5f);
@@ -42,12 +39,10 @@ class Layout {
     }
     boolean valid(){
         for(int i=0;i<16;i++){
-            if(!visible(i))continue;
             float w=width(i),h=height(i);
             if(x[i]<w || x[i]+w>1000 || y[i]<h || y[i]+h>480)return false;
             if(Math.abs(x[i]-500)<125+w && y[i]-h<96)return false;
             for(int j=0;j<i;j++){
-                if(!visible(j))continue;
                 float dx=Math.abs(x[i]-x[j]),dy=Math.abs(y[i]-y[j]);
                 boolean circle=i<4||i>=13, other=j<4||j>=13;
                 if(circle && other){

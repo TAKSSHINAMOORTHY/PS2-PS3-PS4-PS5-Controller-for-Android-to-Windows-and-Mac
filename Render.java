@@ -11,7 +11,7 @@ import static java.lang.Math.*;
 // Offline orthographic relief renderer. Heights and their derivatives describe the molded surfaces.
 public class Render {
     static final int S=2;
-    static final String[] labels={"×","○","□","△","L1","R1","SELECT","START","L3","R3","HOME","L2","R2"};
+    static final String[] labels={"×","○","□","△","L1","R1","SHARE","OPTIONS","L3","R3","HOME","L2","R2"};
     static final Color[] ink={new Color(0x80c6ff),new Color(0xff7586),new Color(0xff9bd2),new Color(0x57efcf)};
     static BufferedImage image(int w,int h){return new BufferedImage(w*S,h*S,BufferedImage.TYPE_INT_ARGB);}
     static Graphics2D graphics(BufferedImage b){
@@ -160,7 +160,7 @@ public class Render {
         Layout l=new Layout();
         for(int i=0;i<13;i++){
             BufferedImage b=button(i,false);save(b,"key"+i);save(button(i,true),"key"+i+"p");
-            if(l.visible(i))place(g,b,(int)l.x[i],(int)l.y[i]);
+            place(g,b,(int)l.x[i],(int)l.y[i]);
         }
         BufferedImage base=stick(false),top=stick(true),arrow=dpad(false);
         save(base,"base");save(top,"stick");save(arrow,"arrow");save(dpad(true),"arrowp");

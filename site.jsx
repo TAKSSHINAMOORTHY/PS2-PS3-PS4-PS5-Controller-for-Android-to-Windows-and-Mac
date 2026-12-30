@@ -3,34 +3,17 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.9.0-alpha'
-const apk=repo+'/releases/download/v0.9.0-alpha/OmniPad.apk'
-const home='https://taksshinamoorthy.github.io/PS4-Controller/'
-const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
-const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
-const app={
- '@context':'https://schema.org','@type':'MobileApplication','@id':home+'#app',
- name:'OmniPad',alternateName:'PulsePad',url:home,description,
- author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
- operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.9.0-alpha',downloadUrl:apk,installUrl:release,
- image:home+'controller.jpg',isAccessibleForFree:true,
- offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
- featureList:['Bluetooth HID gamepad','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks','Custom button layouts']
-}
+const release=repo+'/releases/tag/v0.7.0-alpha'
+const apk=repo+'/releases/download/v0.7.0-alpha/OmniPad.apk'
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID. Choose Gamepad, PlayStation layout or PCSX2 Keys, then select the computer.','For analog play, select the gamepad in your emulator. PCSX2 Keys sends keyboard input to the focused window. Disconnect before switching apps.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select the paired computer. Keep OmniPad open.','When BT ONLINE appears, select the gamepad in your game or emulator.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
  ['Wi-Fi','Shared Wi-Fi','DSU · UDP 26760','Connect the phone and computer to the same trusted Wi-Fi network.','Tap Connect → Wi-Fi & hotspot → Same Wi-Fi. Select the phone’s Wi-Fi address and tap Start.','Enter the displayed phone IP in your DSU client or receiver. Wait for DSU ONLINE.','Use a private network. Guest networks may block local traffic. DSU is unencrypted and the first subscriber can read your inputs.'],
  ['Hotspot','Phone hotspot','DSU · UDP 26760','Enable a password-protected Android hotspot and join it from your computer.','Tap Connect → Wi-Fi & hotspot → Phone hotspot. Select the gateway address or enter it manually.','Tap Start and use the displayed address in the DSU client or receiver.','No router needed. Other computer traffic may use your mobile data. Some phones limit hotspot connections to local services.'],
  ['USB','USB tethering','DSU · UDP 26760','Plug in a data cable and enable USB tethering on Android. Check that your computer sees a network adapter.','Tap Connect → USB tethering. Choose the phone’s tether interface and tap Start.','Connect your DSU client or receiver to the displayed phone address.','The cable carries network data. This mode requires compatible tethering support, which may be unavailable on macOS. Disable sharing when finished.']
 ]
 const faq=[
- ['How do I install the OmniPad APK?', 'Download OmniPad.apk from this site or the GitHub release by TAKSSHINAMOORTHY. Open the file on Android 9 or later. If you already have PulsePad from this project, install the update over it to keep your layouts.'],
- ['Can I use my phone as a gamepad without Wi-Fi?', 'Yes. Pair the phone directly over Bluetooth HID if both devices support it. You can also use a USB data cable with tethering and a DSU client or the optional receiver.'],
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
- ['How do I customize the controls?', 'Open Connect → Move buttons to drag controls. Choose Edit menu → Save layout. Use Connect → Sensitivity to tune one control or Create button to add Start and Select.'],
- ['Why do the sticks move but my game does not respond?', 'On-screen feedback works offline. Automatic mapping depends on the host. For PCSX2 with matching keyboard bindings, choose PCSX2 Keys and wait for KEYS ONLINE. Both sticks use digital directions in this mode. Check the release notes for the key list.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
  ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
@@ -43,35 +26,14 @@ export default function Site(){
  const [mode,select]=useState(0)
  const [,title,protocol,...steps]=modes[mode]
  return <>
- <Head>
- <title>{pageTitle}</title>
- <link rel="canonical" href={home}/>
- <link rel="icon" href={home+'omnipad.svg'} type="image/svg+xml"/>
- <meta name="description" content={description}/>
- <meta name="author" content={app.author.name}/>
- <meta name="robots" content="index,follow,max-image-preview:large"/>
- <meta property="og:type" content="website"/>
- <meta property="og:site_name" content="OmniPad"/>
- <meta property="og:url" content={home}/>
- <meta property="og:title" content={pageTitle}/>
- <meta property="og:description" content={description}/>
- <meta property="og:image" content={app.image}/>
- <meta property="og:image:width" content="2000"/>
- <meta property="og:image:height" content="960"/>
- <meta property="og:image:alt" content="OmniPad controller layout with dual analog sticks, triggers and D-pad"/>
- <meta name="twitter:card" content="summary_large_image"/>
- <meta name="twitter:title" content={pageTitle}/>
- <meta name="twitter:description" content={description}/>
- <meta name="twitter:image" content={app.image}/>
- <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(app)}}/>
- </Head>
+ <Head><link rel="icon" href="OMNI_LOGO_URI"/><title>OmniPad — Android gamepad for Mac &amp; Windows</title><meta name="description" content="Turn your Android phone into a customizable controller. Connect with Bluetooth, Wi-Fi, phone hotspot or USB tethering. Download the OmniPad alpha."/></Head>
  <header id="top"><nav><Brand/><div className="links"><a href="#controls">Controls</a><a href="#connect">Setup</a><a href="#faq">FAQ</a></div><a className="source" href={repo}>GitHub <Icon name="arrow"/></a></nav></header>
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.9.0 ALPHA</a>
- <h1>OmniPad<br/><em>for Android.</em></h1>
- <p>Use your phone as a Bluetooth gamepad for Mac and Windows. Play games and emulators with your own button layout.</p>
+ <a className="version" href={release}><b/> V0.7.0 ALPHA</a>
+ <h1>Your phone.<br/><em>Your gamepad.</em></h1>
+ <p>Turn your Android phone into a controller for games, ports and emulators on Mac and Windows.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>
  <small>Android 9+ <span>·</span> Free <span>·</span> No account</small>
  </div>
@@ -84,7 +46,7 @@ export default function Site(){
  </section>
  <section id="controls" className="section">
  <div className="kicker">01 / CONTROLS</div>
- <h2>Customize your gamepad.</h2>
+ <h2>Make it fit your hands.</h2>
  <div className="features">{[
  ['move','Move and resize','Drag a single button or move a group together. Scale controls from 50% to 175% and save the layout on your phone.'],
  ['zones','Floating sticks','Use either half of the screen as a stick. Drag across a button without pressing it, then tap it with another finger.'],
@@ -92,14 +54,13 @@ export default function Site(){
  ].map(([icon,t,p])=><article key={t}><Icon name={icon}/><h3>{t}</h3><p>{p}</p></article>)}</div>
  </section>
  <section className="section" id="connect">
- <div className="kicker">02 / SETUP</div><h2>Connect OmniPad to your computer.</h2>
- <noscript><p>For all four connection methods, see the <a href={repo+'#wi-fi-and-wired-setup'}>setup instructions on GitHub</a>.</p></noscript>
+ <div className="kicker">02 / SETUP</div><h2>Pick your connection.</h2>
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
- <aside><h2>Help test OmniPad.</h2><p>I’m Taksshinamoorthy V T, the independent developer behind OmniPad. If something breaks, tell me your phone model, computer OS, connection mode and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
+ <aside><h2>Help test OmniPad.</h2><p>I’m building OmniPad independently. If something breaks, tell me your phone model, computer OS, connection mode and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
  </main>
  <footer><Brand/><span>Built by <a href="https://github.com/TAKSSHINAMOORTHY">Taksshinamoorthy V T</a></span><a href={release}>Release notes <Icon name="arrow"/></a></footer>
  </>
