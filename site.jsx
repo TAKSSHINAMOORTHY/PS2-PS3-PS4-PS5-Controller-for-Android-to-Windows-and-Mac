@@ -3,8 +3,8 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.8.0-alpha'
-const apk=repo+'/releases/download/v0.8.0-alpha/OmniPad.apk'
+const release=repo+'/releases/tag/v0.8.1-alpha'
+const apk=repo+'/releases/download/v0.8.1-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
 const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
@@ -13,7 +13,7 @@ const app={
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
  author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
  operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.8.0-alpha',downloadUrl:apk,installUrl:release,
+ softwareVersion:'0.8.1-alpha',downloadUrl:apk,installUrl:release,
  image:home+'controller.jpg',isAccessibleForFree:true,
  offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
  featureList:['Bluetooth HID gamepad','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks','Custom button layouts']
@@ -29,6 +29,8 @@ const faq=[
  ['Can I use my phone as a gamepad without Wi-Fi?', 'Yes. Pair the phone directly over Bluetooth HID if both devices support it. You can also use a USB data cable with tethering and a DSU client or the optional receiver.'],
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
+ ['How do I customize the controls?', 'Open Connect → Move buttons to drag controls. Choose Edit menu → Save layout. Use Connect → Sensitivity to tune one control or Create button to add Start and Select.'],
+ ['Why do the sticks move but my game does not respond?', 'On-screen feedback works before pairing. Wait for BT ONLINE or DSU ONLINE, then select the gamepad in your game or emulator. In PCSX2, use Automatic Mapping for Controller Port 1 or load OmniPad.ini from the release for the first SDL gamepad.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
  ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
@@ -67,7 +69,7 @@ export default function Site(){
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.8.0 ALPHA</a>
+ <a className="version" href={release}><b/> V0.8.1 ALPHA</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
  <p>Use your phone as a Bluetooth gamepad for Mac and Windows. Play games and emulators with your own button layout.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>

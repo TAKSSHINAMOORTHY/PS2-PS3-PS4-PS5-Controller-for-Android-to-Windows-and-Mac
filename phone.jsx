@@ -16,10 +16,10 @@ function screen(){
   }
   box(500,50,248,88,24,'#122033')
   text('O M N I P A D',500,34,16);text('BT ONLINE  ▾',500,68,18,'#65ebd2')
-  for(const [t,x,y] of [['L2',92,65],['L1',215,65],['R2',908,65],['R1',785,65],['SHARE',380,130],['OPTIONS',620,130],['L3',318,435],['R3',682,435],['HOME',500,375]]){
+  for(const [t,x,y] of [['L2',92,65],['L1',215,65],['R2',908,65],['R1',785,65],['L3',318,435],['R3',682,435],['HOME',500,375]]){
     box(x,y,102,58,19);text(t,x,y,t.length>4?15:21)
   }
-  for(const x of [340,660]){
+  for(const x of [375,625]){
     box(x,292,166,166,83);box(x,292,86,86,43,'#394e69');text(x<500?'L':'R',x,292,21)
   }
   box(135,258,166,166,83)
@@ -37,7 +37,7 @@ export default function Phone(){
   useEffect(()=>{
     const node=area.current, art=screen()
     const cover=new Image()
-    cover.src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg"
+    cover.src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.8.1"
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
     if(!gl)return
@@ -105,5 +105,5 @@ export default function Phone(){
     node.onpointermove=tilt;node.onpointerleave=reset;node.onpointerup=reset
     return ()=>{cover.onload=null;resize.disconnect();cancelAnimationFrame(frame);canvas.remove();texture.dispose();phone.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});renderer.dispose()}
   },[])
-  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"><img className="flat" src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg" alt="OmniPad Android gamepad with two analog sticks and a directional pad" width="2000" height="960" fetchPriority="high"/></div>
+  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"><img className="flat" src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.8.1" alt="OmniPad Android gamepad with two analog sticks and a directional pad" width="2000" height="960" fetchPriority="high"/></div>
 }

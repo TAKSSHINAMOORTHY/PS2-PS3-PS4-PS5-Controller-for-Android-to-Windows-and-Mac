@@ -1,6 +1,6 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-# OmniPad 0.8.0 alpha
+# OmniPad 0.8.1 alpha
 
 ![OmniPad controller design preview](controller.jpg)
 
@@ -8,7 +8,7 @@ Previously named PulsePad. Install OmniPad over the existing app to keep saved l
 
 Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. OmniPad never types keystrokes or asks for accessibility access.
 
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.8.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.8.0-alpha)
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.8.1-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.8.1-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -19,8 +19,10 @@ Use an Android phone as a customizable multitouch joystick for native games, PC 
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
 
+Open **Connect** to check the installed version. Controls respond visually even when disconnected. Wait for **BT ONLINE** or **DSU ONLINE** before checking input in your game.
+
 ## Testing on PCSX2
-Connect over Bluetooth HID. In PCSX2 Settings → Controllers, load the included OmniPad.ini input profile for the first SDL gamepad, or select Automatic Mapping for Controller Port 1 and pick your device. The game launcher may reset these bindings on startup. Check the device list if it does not respond. Wi-Fi, hotspot and USB tethering require a separate compatible DSU client or receiver.
+Connect over Bluetooth HID. In PCSX2 Settings → Controllers, load the [OmniPad.ini](OmniPad.ini) input profile for the first SDL gamepad, or select Automatic Mapping for Controller Port 1 and pick your device. The game launcher may reset these bindings on startup. Check the device list if it does not respond. Wi-Fi, hotspot and USB tethering require a separate compatible DSU client or receiver.
 
 ## Controller design
 

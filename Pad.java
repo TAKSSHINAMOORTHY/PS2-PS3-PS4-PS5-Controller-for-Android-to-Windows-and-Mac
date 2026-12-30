@@ -94,7 +94,10 @@ public class Pad extends Activity {
         heading.setCompoundDrawables(logo,null,null,null);
         heading.setCompoundDrawablePadding(gap/2);
         heading.setGravity(Gravity.CENTER_VERTICAL);
-        heading.setText("OMNIPAD    /    CONTROL CENTRE");
+        String version="";
+        try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+        catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
+        heading.setText("OMNIPAD    /    "+version);
         heading.setTextSize(14);heading.setTextColor(0xff75e4ff);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
