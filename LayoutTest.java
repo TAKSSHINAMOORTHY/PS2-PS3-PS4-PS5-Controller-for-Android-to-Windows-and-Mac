@@ -3,10 +3,6 @@ public class LayoutTest {
     public static void main(String[] args){
         Layout l=new Layout();
         assert l.valid();
-        // SELECT (6) and START (7) must be visible by default.
-        assert l.visible(6) && l.visible(7);
-        assert l.route(l.x[6],l.y[6])==6 && l.route(l.x[7],l.y[7])==7;
-        l.start=l.select=false;
         for(int i=6;i<=7;i++)assert l.route(l.x[i],l.y[i])==-1;
         l.start=l.select=true;
         for(int i=0;i<16;i++){

@@ -3,27 +3,23 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.11.0-alpha'
-const apk=repo+'/releases/download/v0.11.0-alpha/OmniPad.apk'
+const release=repo+'/releases/tag/v0.9.0-alpha'
+const apk=repo+'/releases/download/v0.9.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
-const setupCmdSh='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"'
-const setupCmdPs='$d="$HOME\\.omnipad"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest "https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.ps1" -OutFile "$d\\omnipad-map.ps1" -UseBasicParsing; & "$d\\omnipad-map.ps1"'
-const scriptShUrl=home+'omnipad-map.sh'
-const scriptPsUrl=home+'omnipad-map.ps1'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
-const description='Download OmniPad v0.11.0-alpha by Taksshinamoorthy V T. Turn your Android phone into a universal DualShock 4-layout Bluetooth gamepad for Mac, Linux and Windows, with zero-install local SDL mapping scripts.'
+const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
 const app={
  '@context':'https://schema.org','@type':'MobileApplication','@id':home+'#app',
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
  author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
  operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.11.0-alpha',downloadUrl:apk,installUrl:release,
+ softwareVersion:'0.9.0-alpha',downloadUrl:apk,installUrl:release,
  image:home+'controller.jpg',isAccessibleForFree:true,
  offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
- featureList:['Single DualShock 4 / PlayStation Bluetooth HID layout','In-app DS4 bindings & SDL/PCSX2 mapping export','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks and custom layouts']
+ featureList:['Bluetooth HID gamepad','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks','Custom button layouts']
 }
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select your computer. OmniPad uses one controller layout: DualShock 4 / PlayStation (no keyboard mode).','When DS4 ONLINE appears, run the universal helper below to save your DualShock 4 SDL mapping locally in ~/.omnipad/ (without modifying any game or emulator).','SELECT and START are visible by default. Android BluetoothHidDevice cannot advertise Sony’s VID/PID (054C:09CC). The script writes only to ~/.omnipad/gamecontrollerdb.txt and ~/.omnipad/env.sh — never inside PCSX2, RPCS3 or any app.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID. Choose Gamepad, PlayStation layout or PCSX2 Keys, then select the computer.','For analog play, select the gamepad in your emulator. PCSX2 Keys sends keyboard input to the focused window. Disconnect before switching apps.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
  ['Wi-Fi','Shared Wi-Fi','DSU · UDP 26760','Connect the phone and computer to the same trusted Wi-Fi network.','Tap Connect → Wi-Fi & hotspot → Same Wi-Fi. Select the phone’s Wi-Fi address and tap Start.','Enter the displayed phone IP in your DSU client or receiver. Wait for DSU ONLINE.','Use a private network. Guest networks may block local traffic. DSU is unencrypted and the first subscriber can read your inputs.'],
  ['Hotspot','Phone hotspot','DSU · UDP 26760','Enable a password-protected Android hotspot and join it from your computer.','Tap Connect → Wi-Fi & hotspot → Phone hotspot. Select the gateway address or enter it manually.','Tap Start and use the displayed address in the DSU client or receiver.','No router needed. Other computer traffic may use your mobile data. Some phones limit hotspot connections to local services.'],
  ['USB','USB tethering','DSU · UDP 26760','Plug in a data cable and enable USB tethering on Android. Check that your computer sees a network adapter.','Tap Connect → USB tethering. Choose the phone’s tether interface and tap Start.','Connect your DSU client or receiver to the displayed phone address.','The cable carries network data. This mode requires compatible tethering support, which may be unavailable on macOS. Disable sharing when finished.']
@@ -33,8 +29,8 @@ const faq=[
  ['Can I use my phone as a gamepad without Wi-Fi?', 'Yes. Pair the phone directly over Bluetooth HID if both devices support it. You can also use a USB data cable with tethering and a DSU client or the optional receiver.'],
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
- ['How do I customize the controls?', 'SELECT and START are visible by default. Open Connect → Move buttons to drag controls, Sensitivity to tune one control, or Create button to toggle Start and Select. Choose Edit menu → Save layout to keep changes.'],
- ['Why does PCSX2 or another SDL app not auto-map the phone?', 'Android’s BluetoothHidDevice API does not let apps advertise Sony’s VID/PID (054C:09CC). Run the highlighted zero-install shell command in the Setup section to save a universal DualShock 4 mapping strictly inside ~/.omnipad/ (gamecontrollerdb.txt and env.sh) — no Python, libraries, or changes to PCSX2, RPCS3, or any game are needed.'],
+ ['How do I customize the controls?', 'Open Connect → Move buttons to drag controls. Choose Edit menu → Save layout. Use Connect → Sensitivity to tune one control or Create button to add Start and Select.'],
+ ['Why do the sticks move but my game does not respond?', 'On-screen feedback works offline. Automatic mapping depends on the host. For PCSX2 with matching keyboard bindings, choose PCSX2 Keys and wait for KEYS ONLINE. Both sticks use digital directions in this mode. Check the release notes for the key list.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
  ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
@@ -45,13 +41,7 @@ function Icon({name}){
 function Brand(){return <a className="brand" href="#top"><img src="OMNI_LOGO_URI" width="39" height="39" alt=""/>OmniPad</a>}
 export default function Site(){
  const [mode,select]=useState(0)
- const [osTab,setOsTab]=useState(0)
- const [copied,setCopied]=useState(false)
  const [,title,protocol,...steps]=modes[mode]
- const activeCmd=osTab===0?setupCmdSh:setupCmdPs
- function copyCmd(){
-  navigator.clipboard?.writeText(activeCmd).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1800)}).catch(()=>{})
- }
  return <>
  <Head>
  <title>{pageTitle}</title>
@@ -79,7 +69,7 @@ export default function Site(){
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.11.0 ALPHA</a>
+ <a className="version" href={release}><b/> V0.9.0 ALPHA</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
  <p>Use your phone as a Bluetooth gamepad for Mac and Windows. Play games and emulators with your own button layout.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>
@@ -106,18 +96,6 @@ export default function Site(){
  <noscript><p>For all four connection methods, see the <a href={repo+'#wi-fi-and-wired-setup'}>setup instructions on GitHub</a>.</p></noscript>
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
- <div className="cmdbox highlight">
-  <div><span className="stepbadge">★ RECOMMENDED · ZERO INSTALLS · MAC, LINUX &amp; WINDOWS</span><a href={osTab===0?scriptShUrl:scriptPsUrl}>View {osTab===0?'omnipad-map.sh':'omnipad-map.ps1'} <Icon name="arrow"/></a></div>
-  <h3>Save your universal DualShock 4 SDL mapping locally</h3>
-  <p className="cmdlead">{osTab===0?<>Run in Terminal on <b>macOS or Linux</b>. Uses only built-in <code>sh</code> — no Python, Homebrew, or extra libraries required.</>:<>Run in <b>Windows PowerShell</b> (built into Windows 10/11) — no Python or extra libraries required. If scripts are disabled, run once with <code>powershell -ExecutionPolicy Bypass -File &quot;$HOME\.omnipad\omnipad-map.ps1&quot;</code>.</>}</p>
-  <div className="ostabs"><button type="button" aria-pressed={osTab===0} onClick={()=>{setOsTab(0);setCopied(false)}}>macOS / Linux (sh)</button><button type="button" aria-pressed={osTab===1} onClick={()=>{setOsTab(1);setCopied(false)}}>Windows (PowerShell)</button></div>
-  <div className="cmdrow"><code>{activeCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
-  <ul className="cmdfacts">
-   <li><b>DualShock 4 mappings only</b> — writes <b>only</b> DualShock 4 into <code>{osTab===0?'~/.omnipad/gamecontrollerdb.txt':'%USERPROFILE%\\.omnipad\\gamecontrollerdb.txt'}</code> with zero prompts or extra files.</li>
-   <li><b>Optional custom phone GUID</b> — defaults to Sony DS4 v2/v1 Bluetooth GUIDs. If your phone reports a different SDL GUID, re-run passing your 32-hex GUID as an argument.</li>
-   <li><b>Safe &amp; universal</b> — backs up any existing file to <code>.bak</code> and never modifies PCSX2, RPCS3, shadPS4, Steam, dotfiles, or the Windows Registry.</li>
-  </ul>
- </div>
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>

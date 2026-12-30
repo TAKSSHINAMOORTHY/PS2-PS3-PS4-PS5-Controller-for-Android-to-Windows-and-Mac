@@ -7,8 +7,6 @@ import android.graphics.*;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.SharedPreferences;
 import java.util.*;
 import java.net.*;
@@ -55,7 +53,7 @@ public class Pad extends Activity {
         Session s=session;
         if(s==null || !s.online)return;
         try{
-            if(s.hid.sendReport(s.target,1,BluetoothLayout.encode(data)))return;
+            if(s.hid.sendReport(s.target,1,s.output.encode(data)))return;
         }catch(RuntimeException ignored){}
         stop("SEND FAILED");
     }
@@ -70,11 +68,11 @@ public class Pad extends Activity {
         pad.removeCallbacks(s.timeout);
         if(s.hid==null)return;
         if(s.online){
-            try{s.hid.sendReport(s.target,1,BluetoothLayout.encode(new Report().bytes()));}catch(RuntimeException ignored){}
+            try{s.hid.sendReport(s.target,1,s.output.encode(new Report().bytes()));}catch(RuntimeException ignored){}
         }
         try{s.hid.disconnect(s.target);}catch(RuntimeException ignored){}
         try{s.hid.unregisterApp();}catch(RuntimeException ignored){}
-        if(adapter!=null)adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE,s.hid);
+        adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE,s.hid);
     }
     public void onRequestPermissionsResult(int code,String[] p,int[] result){
         if(result.length==0 || result[0]!=0){label("BT DENIED");return;}
@@ -88,8 +86,8 @@ public class Pad extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         int gap=(int)(16*dp);
         column.setPadding(gap,gap,gap,gap);
-        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Move buttons","Sensitivity","Create button","DS4 bindings","DS4 SDL / PCSX2 map",connected?"Disconnect":"Offline test"};
-        String[] info={"DualShock 4 layout","Local DSU network","Data cable + DSU","Left and right zones","Drag and resize","Choose a control","Toggle Start / Select","View all 16 bindings","Copy auto-map line",connected?"End session":"Try your controls"};
+        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Move buttons","Sensitivity","Create button",connected?"Disconnect":"Offline test"};
+        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Drag and resize","Choose a control","Start or Select",connected?"End session":"Try your controls"};
         TextView heading=new TextView(this);
         android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
         logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
@@ -104,7 +102,7 @@ public class Pad extends Activity {
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
         column.addView(heading);
-        for(int row=0;row<5;row++){
+        for(int row=0;row<4;row++){
             LinearLayout band=new LinearLayout(this);
             column.addView(band);
             for(int col=0;col<2;col++){
@@ -131,15 +129,13 @@ public class Pad extends Activity {
                 item.setOnClickListener(v->{
                     card.dismiss();
                     if(i<3 && connected)stop("CONNECT");
-                    if(i==0)bluetooth();
+                    if(i==0)chooseMode();
                     else if(i==1)wifiMenu();
                     else if(i==2)addresses(LinkChoice.USB);
                     else if(i==3)pad.zoneMenu();
                     else if(i==4)pad.edit();
                     else if(i==5)pad.pickControl();
                     else if(i==6)pad.createButton();
-                    else if(i==7)bindingsDialog();
-                    else if(i==8)sdlMapDialog();
                     else if(connected)stop("CONNECT");
                     else {pad.preview=true;label("TEST · EXIT");}
                 });
@@ -153,61 +149,6 @@ public class Pad extends Activity {
         card.getWindow().setBackgroundDrawable(shell);
         card.show();
         card.getWindow().setLayout(Math.min((int)(540*dp),(int)(pad.getWidth()*.92f)),WindowManager.LayoutParams.WRAP_CONTENT);
-    }
-    void copyText(String label,String value){
-        ClipboardManager cb=getSystemService(ClipboardManager.class);
-        if(cb!=null){
-            cb.setPrimaryClip(ClipData.newPlainText(label,value));
-            pad.tip("Copied "+label);
-        }
-    }
-    void bindingsDialog(){
-        new AlertDialog.Builder(this).setTitle("DualShock 4 bindings")
-            .setMessage(Bindings.summary())
-            .setPositiveButton("Copy PCSX2 [Pad1]",(d,w)->copyText("PCSX2 [Pad1] bindings",Bindings.pcsx2PadBlock()))
-            .setNeutralButton("DS4 SDL map",(d,w)->sdlMapDialog())
-            .setNegativeButton("Close",null).show();
-    }
-    void sdlMapDialog(){
-        float dp=getResources().getDisplayMetrics().density;
-        LinearLayout box=new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int m=(int)(16*dp);
-        box.setPadding(m,m/2,m,m/2);
-        TextView note=new TextView(this);
-        note.setText("Enter your phone's 32-char SDL joystick GUID to build a DualShock 4 game_controller_db.txt line for PCSX2 Automatic Mapping.");
-        box.addView(note);
-        EditText field=new EditText(this);
-        field.setSingleLine();
-        field.setHint("32-hex SDL joystick GUID");
-        box.addView(field);
-        String[] platforms={"Mac OS X","Windows","Linux"};
-        RadioGroup group=new RadioGroup(this);
-        group.setOrientation(LinearLayout.HORIZONTAL);
-        for(int i=0;i<platforms.length;i++){
-            RadioButton rb=new RadioButton(this);
-            rb.setId(View.generateViewId());
-            rb.setText(platforms[i]);
-            group.addView(rb);
-            if(i==0)rb.setChecked(true);
-        }
-        box.addView(group);
-        ScrollView scroll=new ScrollView(this);
-        scroll.addView(box);
-        new AlertDialog.Builder(this).setTitle("DualShock 4 SDL / PCSX2 map")
-            .setView(scroll)
-            .setPositiveButton("Copy line",(d,w)->{
-                int pid=group.getCheckedRadioButtonId();
-                String platform=platforms[0];
-                for(int i=0;i<group.getChildCount();i++){
-                    if(group.getChildAt(i).getId()==pid){platform=platforms[i];break;}
-                }
-                String line=Bindings.sdlMapping(field.getText().toString(),platform);
-                if(line==null){pad.tip("Enter a 32-character hex SDL GUID from your host.");return;}
-                copyText("DualShock 4 SDL mapping",line);
-            })
-            .setNeutralButton("PCSX2 [Pad1]",(d,w)->copyText("PCSX2 [Pad1] bindings",Bindings.pcsx2PadBlock()))
-            .setNegativeButton("Cancel",null).show();
     }
     void wifiMenu(){
         new AlertDialog.Builder(this).setTitle("Wi-Fi connection")
@@ -277,6 +218,14 @@ public class Pad extends Activity {
                 net.start();
             }).setNegativeButton("Cancel",null).show();
     }
+    BluetoothLayout mode=BluetoothLayout.GAMEPAD;
+    void chooseMode(){
+        BluetoothLayout[] modes=BluetoothLayout.values();
+        String[] names=new String[modes.length];
+        for(int i=0;i<names.length;i++)names[i]=modes[i].title;
+        new AlertDialog.Builder(this).setTitle("Bluetooth output")
+            .setItems(names,(d,i)->{mode=modes[i];bluetooth();}).show();
+    }
     void bluetooth(){
         if(adapter==null){label("NO BLUETOOTH");return;}
         if(Build.VERSION.SDK_INT>=31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT")!=0){
@@ -293,14 +242,16 @@ public class Pad extends Activity {
             }
             String[] names=new String[list.size()];
             for(int i=0;i<names.length;i++)names[i]=list.get(i).getName()+"  "+list.get(i).getAddress();
-            new AlertDialog.Builder(this).setTitle("Choose your Mac or PC (DualShock 4)")
+            new AlertDialog.Builder(this).setTitle("Choose your Mac or PC")
                 .setItems(names,(d,i)->new AlertDialog.Builder(this)
                     .setTitle("Connect to "+list.get(i).getName()+"?")
-                    .setMessage("Uses the single DualShock 4 / PlayStation layout (Report ID 1, no keyboard). Bluetooth accessories may pause. If your host cached an older layout, remove the pairing and pair again.")
+                    .setMessage(mode==BluetoothLayout.KEYS?
+                        "PCSX2 Keys sends keyboard presses to the focused app. Focus the game before touching controls. Both sticks use digital directions. Disconnect before switching apps. Bluetooth accessories may pause.":
+                        mode.title+" uses generic HID. Automatic mapping depends on the host. Bluetooth accessories may pause. If the old layout persists, pair again.")
                     .setNegativeButton("Cancel",null)
                     .setPositiveButton("Connect",(dialog,which)->{
                         if(resumed && session==null){
-                            session=new Session(list.get(i));
+                            session=new Session(list.get(i),mode);
                             session.start();
                         }
                     }).show()).show();
@@ -311,7 +262,8 @@ public class Pad extends Activity {
         BluetoothHidDevice hid;
         boolean online;
         final Runnable timeout=()->{if(session==this && !online)stop("TRY AGAIN");};
-        Session(BluetoothDevice device){target=device;}
+        final BluetoothLayout output;
+        Session(BluetoothDevice device,BluetoothLayout output){target=device;this.output=output;}
         void start(){
             label("CONNECTING");
             pad.postDelayed(timeout,15000);
@@ -327,9 +279,9 @@ public class Pad extends Activity {
             if(session!=this){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings(
-                "OmniPad",BluetoothLayout.TITLE,"OmniPad",
-                BluetoothHidDevice.SUBCLASS2_GAMEPAD,
-                BluetoothLayout.descriptor());
+                "OmniPad",output.title,"OmniPad",
+                output==BluetoothLayout.KEYS?BluetoothHidDevice.SUBCLASS1_KEYBOARD:BluetoothHidDevice.SUBCLASS2_GAMEPAD,
+                output.descriptor());
             try{
                 if(hid.registerApp(info,null,null,getMainExecutor(),this))return;
             }catch(RuntimeException ignored){}
@@ -356,18 +308,18 @@ public class Pad extends Activity {
             if(value==BluetoothProfile.STATE_DISCONNECTED){stop("CONNECT");return;}
             if(value!=BluetoothProfile.STATE_CONNECTED)return;
             try{
-                if(!hid.sendReport(d,1,BluetoothLayout.encode(new Report().bytes()))){stop("SEND FAILED");return;}
+                if(!hid.sendReport(d,1,output.encode(new Report().bytes()))){stop("SEND FAILED");return;}
                 pad.reset();
                 online=true;
                 pad.setKeepScreenOn(true);
                 pad.removeCallbacks(timeout);
-                label("DS4 ONLINE");
+                label(output==BluetoothLayout.KEYS?"KEYS ONLINE":output==BluetoothLayout.PS?"PS ONLINE":"BT ONLINE");
             }catch(RuntimeException e){stop("BT FAILED");}
         }
         public void onGetReport(BluetoothDevice d,byte type,byte id,int size){
             if(session!=this || !target.equals(d))return;
             try{
-                if(type==1 && id==1)hid.replyReport(d,type,id,BluetoothLayout.encode(state));
+                if(type==1 && id==1)hid.replyReport(d,type,id,output.encode(state));
                 else hid.reportError(d,(byte)2);
             }catch(RuntimeException e){stop("BT FAILED");}
         }
@@ -391,9 +343,8 @@ public class Pad extends Activity {
                 l.gain[i]=prefs.getFloat("gain"+i,1);
             }
             for(int i=0;i<2;i++)l.zones[i]=prefs.getBoolean("zone"+i,false);
-            boolean defaultsV10=prefs.getBoolean("defaults_v10",false);
-            l.start=defaultsV10?prefs.getBoolean("start",true):true;
-            l.select=defaultsV10?prefs.getBoolean("select",true):true;
+            l.start=prefs.getBoolean("start",false);
+            l.select=prefs.getBoolean("select",false);
             return l.valid()?l:new Layout();
         }
         void save(){
@@ -403,8 +354,7 @@ public class Pad extends Activity {
                     .putFloat("size"+i,layout.size[i]).putFloat("gain"+i,layout.gain[i]);
             }
             for(int i=0;i<2;i++)e.putBoolean("zone"+i,layout.zones[i]);
-            e.putBoolean("start",layout.start).putBoolean("select",layout.select)
-                .putBoolean("defaults_v10",true).apply();
+            e.putBoolean("start",layout.start).putBoolean("select",layout.select).apply();
         }
         void zoneMenu(){
             boolean[] zones=layout.zones.clone();

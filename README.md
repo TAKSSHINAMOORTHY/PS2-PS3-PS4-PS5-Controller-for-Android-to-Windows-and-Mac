@@ -1,57 +1,44 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-# OmniPad 0.11.0 alpha
+# OmniPad 0.9.0 alpha
 
 ![OmniPad controller design preview](controller.jpg)
 
 Previously named PulsePad. Install OmniPad over the existing app to keep saved layouts. The Android application ID remains unchanged.
 
-Use an Android phone as a customizable multitouch DualShock 4-layout gamepad for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth HID (single PlayStation / DualShock 4 layout, no keyboard fallback), Wi-Fi, hotspot or USB tethering. SELECT and START are visible by default. No accessibility access is required.
+Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. Gamepad modes send controller reports. The optional PCSX2 Keys mode sends keyboard presses to the focused app. No accessibility access is required.
 
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.11.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.11.0-alpha)
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.9.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.9.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
-| Bluetooth HID | Single DualShock 4 / PlayStation layout (Report ID 1) | Bluetooth HID gamepad support |
+| Gamepad | Original generic gamepad | Bluetooth HID gamepad support |
+| PlayStation layout | PlayStation-style button order and analog axes | Generic HID support and compatible host mapping |
+| PCSX2 Keys | Keyboard presses from the phone | Bluetooth keyboard support and matching game bindings |
 | Same Wi-Fi | Both devices join one private router | Emulator with DSU button support or optional receiver |
 | Phone hotspot | Computer joins the Android phone’s private hotspot | Emulator with DSU button support or optional receiver |
 | Wired USB | DSU packets through USB tethering | A working tether network adapter and the same DSU support or receiver |
 
-Start with **Bluetooth for RPCS3, PCSX2 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
+Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
 
-## DualShock 4 Bluetooth layout & auto-mapping
+## Choose Bluetooth output on the phone
 
-Open **Connect → Bluetooth HID** and choose your paired computer. There is only one Bluetooth controller profile: **DualShock 4 · PlayStation layout** (`DS4 ONLINE`). Keyboard fallback has been removed.
+Open **Connect → Bluetooth HID** and pick a mode before selecting the paired computer. No PCSX2 profile or controller database is installed by the app.
 
-| Control | DualShock 4 HID | SDL mapping | PCSX2 `[Pad1]` |
-|---|---|---|---|
-| Square (□), Cross (×), Circle (○), Triangle (△) | `b0`, `b1`, `b2`, `b3` | `x`, `a`, `b`, `y` | `FaceWest`, `FaceSouth`, `FaceEast`, `FaceNorth` |
-| L1, R1 | `b4`, `b5` | `leftshoulder`, `rightshoulder` | `LeftShoulder`, `RightShoulder` |
-| L2, R2 (analog + digital) | `b6`+`Rx (a3)`, `b7`+`Ry (a4)` | `lefttrigger`, `righttrigger` | `+LeftTrigger`, `+RightTrigger` |
-| SELECT (Share), START (Options) | `b8`, `b9` | `back`, `start` | `Back`, `Start` |
-| L3, R3 | `b10`, `b11` | `leftstick`, `rightstick` | `LeftStick`, `RightStick` |
-| HOME (PS) | `b12` | `guide` | `Guide` |
-| Left Stick | `X (a0)`, `Y (a1)` | `leftx`, `lefty` | `-/+LeftX`, `-/+LeftY` |
-| Right Stick | `Z (a2)`, `Rz (a5)` | `rightx`, `righty` | `-/+RightX`, `-/+RightY` |
-| D-Pad | Hat 0 (`h0`) | `dpup`/`right`/`down`/`left` | `DPadUp`/`Right`/`Down`/`Left` |
+- **Gamepad** preserves the original reports (BT ONLINE).
+- **PlayStation layout** sends a generic gamepad with Square, Cross, Circle and Triangle in that order, two analog sticks, a hat and analog triggers (PS ONLINE). It does not identify as a Sony device. SDL automatic mapping depends on the receiving host.
+- **PCSX2 Keys** uses the keyboard bindings below (KEYS ONLINE). Focus the game first. Input goes to whichever app is focused. Disconnect before switching windows. This mode supports six simultaneous keys, digital stick directions including diagonals and digital triggers. Home is unbound. No Automatic Mapping step is needed if the bindings match.
 
-*(Button `b13` touchpad click is declared in the 14-button DS4 descriptor and held at 0, followed by the 6-bit vendor counter field to match the 9-byte DualShock 4 Report ID 1 format.)*
+| Phone | Keyboard |
+|---|---|
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| D-pad | Arrow keys |
+| Left stick up, left, down, right | W, A, S, D |
+| Right stick up, left, down, right | T, F, G, H |
+| L1, R1, L2, R2, L3, R3 | Q, E, 1, 3, 2, 4 |
+| Start, Select (optional) | Return, Backspace |
 
-**Universal zero-install SDL mapping helper (macOS, Linux & Windows — no Python/libraries, no emulator modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). Use built-in shell tools to save a universal DualShock 4 SDL mapping strictly inside `~/.omnipad/` (never touching PCSX2, RPCS3, shadPS4, Steam, dotfiles, registry, or any game):
-
-**macOS / Linux (`sh`):**
-
-    mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"
-
-**Windows (built-in PowerShell):**
-
-    $d="$HOME\.omnipad"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest "https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.ps1" -OutFile "$d\omnipad-map.ps1" -UseBasicParsing; & "$d\omnipad-map.ps1"
-
-*(If Windows reports that running scripts is disabled, run once with `powershell -ExecutionPolicy Bypass -File "$HOME\.omnipad\omnipad-map.ps1"` — this does not change your system policy.)*
-
-No prompts — each script writes **only** DualShock 4 mapping entries into `.omnipad/gamecontrollerdb.txt` (creating a `.bak` backup if a file already exists). By default it writes Sony's DualShock 4 v2 & v1 Bluetooth GUIDs; if your phone reports a different SDL GUID, pass your 32-hex GUID as an argument. It never touches PCSX2, RPCS3, shadPS4, Steam, dotfiles, the Windows Registry, or any game folder.
-
-If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
+If the computer still sees the previous Bluetooth layout after reconnecting, it may have cached the descriptor. Remove the pairing on both devices and pair again. Physical device compatibility is unverified.
 
 ## Controller design
 
@@ -165,31 +152,30 @@ When the activity pauses, OmniPad clears touch state, attempts a neutral report,
 
 ## Controls and protocol
 
-- Cross, Circle, Square, Triangle, L1, R1, SELECT, START, L3, R3 and HOME occupy button bits 0 through 10 (`b0`–`b10`) in Standard HID mode, with 5 constant padding bits. Both SELECT and START are visible by default.
+- Cross, Circle, Square, Triangle, L1, R1, Select, Start, L3, R3 and Home occupy button bits 0 through 10. Home is a gamepad button.
 - The D-pad uses eight directions and a neutral hat value of 8. Both sticks have radial dead zones of 8% and centre at 128.
 - Tap L2/R2 for full travel. Slide downward to progressively reduce pressure. Each finger owns one control until lifted.
 - Local touch haptics follow system preferences. Game rumble, mechanical resistance, motion and touchpad gestures are absent.
-- DualShock 4 Report ID 1 carries 9 bytes (72 bits): `X (LX), Y (LY), Z (RX), Rz (RY)`, 4-bit Hat 0 (`0..7`, null `8`), 14 buttons (`b0`–`b13`: Square, Cross, Circle, Triangle, L1, R1, L2 digital, R2 digital, SELECT, START, L3, R3, HOME/PS, Touchpad reserved), 6-bit vendor counter, then `Rx (L2 analog)` and `Ry (R2 analog)`. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
+- In original Gamepad mode, report ID 1 carries two button bytes, one hat byte, then X, Y, Rx, Ry, Z and Rz. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
 
 ## Source guide
 
 | File | Purpose |
 |---|---|
-| Pad.java | Android UI, single DS4 Bluetooth HID lifecycle, bindings/SDL dialogs and touch ownership |
-| BluetoothLayout.java and BluetoothLayoutTest.java | Exact 9-byte DualShock 4 Report ID 1 HID descriptor and encoder |
-| Bindings.java and BindingsTest.java | Canonical 16-control DualShock 4 binding table, SDL & PCSX2 `[Pad1]` export |
+| Pad.java | Android UI, connection selection, touch ownership and Bluetooth lifecycle |
 | LinkChoice.java and LinkChoiceTest.java | Network interface ordering and private IPv4 validation |
 | Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
-| sdl_mapping.py | DualShock 4 `game_controller_db.txt` and PCSX2 `[Pad1]` binding generator |
-| Report.java | Internal controller state and monotonic HID descriptor |
+| sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
+| BluetoothLayout.java | Phone-side Bluetooth layouts and keyboard conversion |
+| Report.java | HID descriptor and input encoding |
 | Dsu.java | [DSU protocol](https://v1993.github.io/cemuhook-protocol/) v1001 server, checksums, subscription and state encoding |
 | receiver.py and mac.c | Optional host translation and experimental macOS backend |
-| ReportTest.java, DsuTest.java and test.sh | Descriptor/binding/input tests and Java-to-Python protocol checks |
+| ReportTest.java, DsuTest.java and test.sh | Input tests and Java-to-Python protocol checks |
 | AndroidManifest.xml, build.sh and publish.sh | Permissions, packaging, signing and prerelease tooling |
 
 ## Build and validation
 
-Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, DS4 HID descriptor bit length and thresholds, 18,432 DS4 report combinations, SELECT/START default visibility, all 16 real-controller bindings (`b0`–`b12`), rejected bad checksums, `sdl_mapping.py` / `game_controller_db.txt` generation, and all 2,048 DSU round trips. They do not verify live network transport, drivers or emulator recognition.
+Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, rejected bad checksums and all 2,048 digital button combinations across varied hats and triggers. They do not verify live network transport, drivers or emulator recognition.
 
 Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs OmniPad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
 
