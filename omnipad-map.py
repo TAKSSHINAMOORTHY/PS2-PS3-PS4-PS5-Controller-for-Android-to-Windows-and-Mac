@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Configure PCSX2 Automatic Mapping for OmniPad's DualShock 4 Bluetooth layout.
+"""Universal SDL DualShock 4 mapping helper for OmniPad.
 
-Hosted at: https://taksshinamoorthy.github.io/PS4-Controller/omnipad-pcsx2.py
+Stores everything locally inside ~/.omnipad/ (never modifies PCSX2, RPCS3,
+shadPS4, Steam, shell dotfiles, or any other app/emulator).
+
+Hosted at: https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.py
 Usage:
-  curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-pcsx2.py -o /tmp/omnipad-pcsx2.py && python3 /tmp/omnipad-pcsx2.py
-  python3 omnipad-pcsx2.py YOUR_32_HEX_GUID
-  python3 omnipad-pcsx2.py --list
+  mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.py -o "$HOME/.omnipad/omnipad-map.py" && python3 "$HOME/.omnipad/omnipad-map.py"
+  python3 ~/.omnipad/omnipad-map.py YOUR_32_HEX_GUID
+  python3 ~/.omnipad/omnipad-map.py --list
 """
 import argparse
 import ctypes
@@ -13,10 +16,11 @@ import ctypes.util
 import glob
 import pathlib
 import re
+import shlex
 import shutil
 import sys
 
-# Matches OmniPad v0.11.0-alpha DualShock 4 Report ID 0x01 layout:
+# Matches OmniPad DualShock 4 Report ID 0x01 layout:
 # b0=Square(x), b1=Cross(a), b2=Circle(b), b3=Triangle(y), b4=L1, b5=R1,
 # b6=L2(dig), b7=R2(dig), b8=SELECT/Share(back), b9=START/Options(start),
 # b10=L3, b11=R3, b12=HOME/PS(guide), b13=Touchpad(unused).
@@ -31,36 +35,6 @@ BUTTON_ORDER = 'a b x y leftshoulder rightshoulder back start leftstick rightsti
 AXES = 'leftx lefty rightx righty lefttrigger righttrigger'.split()
 DS4_AXES = [0, 1, 2, 5, 3, 4]
 
-PCSX2_PAD_LINES = [
-    '[Pad1]',
-    'Type = DualShock2',
-    'Up = SDL-0/DPadUp',
-    'Right = SDL-0/DPadRight',
-    'Down = SDL-0/DPadDown',
-    'Left = SDL-0/DPadLeft',
-    'Triangle = SDL-0/FaceNorth',
-    'Circle = SDL-0/FaceEast',
-    'Cross = SDL-0/FaceSouth',
-    'Square = SDL-0/FaceWest',
-    'Select = SDL-0/Back',
-    'Start = SDL-0/Start',
-    'L1 = SDL-0/LeftShoulder',
-    'L2 = SDL-0/+LeftTrigger',
-    'R1 = SDL-0/RightShoulder',
-    'R2 = SDL-0/+RightTrigger',
-    'L3 = SDL-0/LeftStick',
-    'R3 = SDL-0/RightStick',
-    'LUp = SDL-0/-LeftY',
-    'LRight = SDL-0/+LeftX',
-    'LDown = SDL-0/+LeftY',
-    'LLeft = SDL-0/-LeftX',
-    'RUp = SDL-0/-RightY',
-    'RRight = SDL-0/+RightX',
-    'RDown = SDL-0/+RightY',
-    'RLeft = SDL-0/-RightX',
-    'Analog = SDL-0/Guide',
-]
-
 
 class _SDLGuid(ctypes.Structure):
     _fields_ = [('data', ctypes.c_ubyte * 16)]
@@ -74,13 +48,12 @@ def default_platform():
     return 'Linux'
 
 
+def default_home_dir():
+    return pathlib.Path.home() / '.omnipad'
+
+
 def default_db_path():
-    home = pathlib.Path.home()
-    if sys.platform == 'darwin':
-        return home / 'Library' / 'Application Support' / 'PCSX2' / 'game_controller_db.txt'
-    if sys.platform == 'win32':
-        return home / 'Documents' / 'PCSX2' / 'game_controller_db.txt'
-    return home / '.config' / 'PCSX2' / 'game_controller_db.txt'
+    return default_home_dir() / 'gamecontrollerdb.txt'
 
 
 def build_mapping(guid, platform=None, name='OmniPad DS4', axes=None):
@@ -107,8 +80,9 @@ def install_mapping(db_path, line, dry_run=False):
     existing = path.read_text(encoding='utf-8').splitlines() if path.exists() else []
     kept = [row for row in existing if not row.lower().startswith(guid + ',')]
     kept.append(line)
+    env_path = path.parent / 'env.sh'
     if dry_run:
-        return path, None
+        return path, None, env_path
     backup = None
     if path.exists():
         backup = path.with_suffix(path.suffix + '.bak')
@@ -116,20 +90,27 @@ def install_mapping(db_path, line, dry_run=False):
             shutil.copy2(path, backup)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('\n'.join(kept) + '\n', encoding='utf-8')
-    return path, backup
+    env_content = (
+        '# Universal SDL mapping environment for OmniPad (source manually when needed).\n'
+        f'export SDL_GAMECONTROLLERCONFIG={shlex.quote(line)}\n'
+        f'export SDL_GAMECONTROLLERCONFIG_FILE={shlex.quote(str(path))}\n'
+    )
+    env_path.write_text(env_content, encoding='utf-8')
+    return path, backup, env_path
 
 
 def _candidate_sdl_libs():
+    """Read-only search for an existing SDL2/SDL3 shared library to query joystick GUIDs."""
     patterns = []
     if sys.platform == 'darwin':
         patterns.extend([
-            '/Applications/*PCSX2*.app/Contents/Frameworks/*SDL*.dylib',
-            '/Applications/*PCSX2*.app/Contents/Frameworks/SDL*.framework/SDL*',
-            str(pathlib.Path.home() / 'Applications' / '*PCSX2*.app' / 'Contents' / 'Frameworks' / '*SDL*.dylib'),
             '/opt/homebrew/lib/libSDL3*.dylib',
             '/opt/homebrew/lib/libSDL2*.dylib',
             '/usr/local/lib/libSDL3*.dylib',
             '/usr/local/lib/libSDL2*.dylib',
+            '/Applications/*.app/Contents/Frameworks/*SDL*.dylib',
+            '/Applications/*.app/Contents/Frameworks/SDL*.framework/SDL*',
+            str(pathlib.Path.home() / 'Applications' / '*.app' / 'Contents' / 'Frameworks' / '*SDL*.dylib'),
         ])
     found = []
     for pat in patterns:
@@ -144,7 +125,7 @@ def _candidate_sdl_libs():
 
 
 def detect_joysticks():
-    """Return list of (name, guid) detected via local SDL3 or SDL2 shared library."""
+    """Return ([(name, guid), ...], lib_path) via a read-only SDL query."""
     sdl_init_joystick = 0x00000200
     for lib_path in _candidate_sdl_libs():
         try:
@@ -223,21 +204,20 @@ def pick_guid(devices):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('guid', nargs='?', help='32-character SDL joystick GUID (auto-detected if omitted)')
-    parser.add_argument('--db', default=str(default_db_path()), help='Path to PCSX2 game_controller_db.txt')
+    parser.add_argument('--db', default=str(default_db_path()), help='Local output path (default: ~/.omnipad/gamecontrollerdb.txt)')
     parser.add_argument('--platform', default=default_platform(), help='SDL platform tag (default: current OS)')
     parser.add_argument('--name', default='OmniPad DS4', help='Controller name in the mapping line')
     parser.add_argument('--axes', nargs=6, type=int, default=DS4_AXES, help='Override LX LY RX RY LT RT axis indices')
     parser.add_argument('--list', action='store_true', help='List detected SDL controllers and exit')
-    parser.add_argument('--dry-run', action='store_true', help='Print mapping without editing game_controller_db.txt')
-    parser.add_argument('--pcsx2-pad', action='store_true', help='Also print PCSX2 [Pad1] DualShock2 SDL-0 bindings')
+    parser.add_argument('--dry-run', action='store_true', help='Print mapping without writing local files')
     args = parser.parse_args(argv)
 
     if args.list:
         devices, lib_path = detect_joysticks()
         if not lib_path:
-            print('No local SDL2/SDL3 library found (connect OmniPad and check PCSX2 controller list).')
+            print('No local SDL2/SDL3 library found.')
             return 1
-        print(f'Using SDL library: {lib_path}')
+        print(f'Using SDL library (read-only): {lib_path}')
         if not devices:
             print('No SDL controllers detected. Make sure OmniPad shows DS4 ONLINE over Bluetooth.')
             return 0
@@ -249,7 +229,7 @@ def main(argv=None):
     if not guid:
         devices, lib_path = detect_joysticks()
         if lib_path:
-            print(f'Scanning controllers via {lib_path} ...')
+            print(f'Scanning controllers via {lib_path} (read-only) ...')
         guid = pick_guid(devices)
         if not guid:
             if not sys.stdin.isatty():
@@ -264,18 +244,19 @@ def main(argv=None):
         print(f'Error: {err}', file=sys.stderr)
         return 2
 
-    target, backup = install_mapping(args.db, line, dry_run=args.dry_run)
-    print('\nDualShock 4 SDL mapping:')
+    target, backup, env_path = install_mapping(args.db, line, dry_run=args.dry_run)
+    print('\nUniversal DualShock 4 SDL mapping:')
     print(line)
     if args.dry_run:
-        print(f'\nDry run — did not modify {target}')
+        print(f'\nDry run — did not write {target}')
     else:
         if backup:
             print(f'\nBackup saved to: {backup}')
-        print(f'Updated: {target}')
-        print('\nNext: Restart PCSX2 -> Settings -> Controllers -> Controller Port 1 -> Automatic Mapping -> OmniPad DS4.')
-    if args.pcsx2_pad:
-        print('\n' + '\n'.join(PCSX2_PAD_LINES))
+        print(f'\nSaved locally to: {target}')
+        print(f'Env helper saved: {env_path}')
+        print('\nNo game or emulator files were modified.')
+        print(f'To use with any SDL-compatible app, either import {target}')
+        print(f'or run: source {shlex.quote(str(env_path))}')
     return 0
 
 

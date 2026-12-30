@@ -37,11 +37,17 @@ Open **Connect → Bluetooth HID** and choose your paired computer. There is onl
 
 *(Button `b13` touchpad click is declared in the 14-button DS4 descriptor and held at 0, followed by the 6-bit vendor counter field to match the 9-byte DualShock 4 Report ID 1 format.)*
 
-**One-line PCSX2 auto-map helper (no repo clone needed):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`), so SDL treats the phone as a generic joystick until its 32-character SDL GUID is registered once in `game_controller_db.txt`. Pull and run the hosted DualShock 4 setup script directly from the website:
+**Universal local SDL mapping helper (no emulator/app modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). To generate a universal DualShock 4 SDL mapping stored strictly in `~/.omnipad/` (never touching PCSX2, RPCS3, shadPS4, shell dotfiles, or any game), run:
 
-    curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-pcsx2.py -o /tmp/omnipad-pcsx2.py && python3 /tmp/omnipad-pcsx2.py
+    mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.py -o "$HOME/.omnipad/omnipad-map.py" && python3 "$HOME/.omnipad/omnipad-map.py"
 
-It attempts to auto-detect OmniPad's SDL GUID from PCSX2's bundled SDL library (or prompts for the 32-hex GUID if not detected), saves a `.bak` backup of `game_controller_db.txt`, and writes the exact DualShock 4 mapping line. Restart PCSX2 and click **Automatic Mapping**. You can also pass `YOUR_GUID`, `--list`, or `--dry-run`, or use **Connect → DS4 bindings** / `sdl_mapping.py` offline. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
+The script performs a read-only SDL query for your connected OmniPad GUID (or prompts for the 32-hex GUID), saves a `.bak` backup if `~/.omnipad/gamecontrollerdb.txt` already exists, and writes:
+
+- `~/.omnipad/omnipad-map.py` (the helper script itself)
+- `~/.omnipad/gamecontrollerdb.txt` (universal SDL mapping database)
+- `~/.omnipad/env.sh` (`export SDL_GAMECONTROLLERCONFIG=...` and `SDL_GAMECONTROLLERCONFIG_FILE=...` — source it when launching any SDL-compatible game or emulator)
+
+You can also pass `YOUR_GUID`, `--list`, `--dry-run`, or `--db PATH`. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
 
 ## Controller design
 
