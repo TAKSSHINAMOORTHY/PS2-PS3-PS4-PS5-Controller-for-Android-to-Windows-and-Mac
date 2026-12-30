@@ -113,9 +113,9 @@ export default function Site(){
   <div className="ostabs"><button type="button" aria-pressed={osTab===0} onClick={()=>{setOsTab(0);setCopied(false)}}>macOS / Linux (sh)</button><button type="button" aria-pressed={osTab===1} onClick={()=>{setOsTab(1);setCopied(false)}}>Windows (PowerShell)</button></div>
   <div className="cmdrow"><code>{activeCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
   <ul className="cmdfacts">
-   <li><b>Saved in {osTab===0?'~/.omnipad/':'%USERPROFILE%\\.omnipad\\'}</b> — keeps the script, <code>gamecontrollerdb.txt</code> and {osTab===0?<code>env.sh</code>:<><code>env.ps1</code> / <code>env.cmd</code></>} in one local folder.</li>
-   <li><b>Works with any SDL app</b> — source/call the env helper or import <code>gamecontrollerdb.txt</code> without modifying PCSX2, RPCS3, shadPS4, Steam, or any game.</li>
-   <li><b>Safe &amp; reversible</b> — creates a <code>.bak</code> backup before updating and never edits shell profiles, dotfiles, or the Windows Registry.</li>
+   <li><b>DualShock 4 mappings only</b> — writes <b>only</b> DualShock 4 into <code>{osTab===0?'~/.omnipad/gamecontrollerdb.txt':'%USERPROFILE%\\.omnipad\\gamecontrollerdb.txt'}</code> with zero prompts or extra files.</li>
+   <li><b>Optional custom phone GUID</b> — defaults to Sony DS4 v2/v1 Bluetooth GUIDs. If your phone reports a different SDL GUID, re-run passing your 32-hex GUID as an argument.</li>
+   <li><b>Safe &amp; universal</b> — backs up any existing file to <code>.bak</code> and never modifies PCSX2, RPCS3, shadPS4, Steam, dotfiles, or the Windows Registry.</li>
   </ul>
  </div>
  </section>

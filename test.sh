@@ -47,22 +47,22 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 db="$tmp/gamecontrollerdb.txt"
 printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n' > "$db"
-sh omnipad-map.sh --db "$db" --platform "Mac OS X" "$guid" >/dev/null
+# No-arg run writes ONLY DualShock 4 v2 & v1 mappings (no prompts, no extra files).
+sh omnipad-map.sh --db "$db" --platform "Mac OS X" >/dev/null
 test -f "$db.bak"
 grep -q "Other Pad" "$db.bak"
-grep -q "Other Pad" "$db"
-grep -q "x:b0,.*back:b8,start:b9,leftstick:b10,rightstick:b11,guide:b12,leftx:a0,lefty:a1,rightx:a2,righty:a5,lefttrigger:a3,righttrigger:a4,dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,platform:Mac OS X," "$db"
-test -f "$tmp/env.sh"
-. "$tmp/env.sh"
-test -n "$SDL_GAMECONTROLLERCONFIG"
-test "$SDL_GAMECONTROLLERCONFIG_FILE" = "$db"
+! grep -q "Other Pad" "$db"
+test "$(wc -l < "$db" | tr -d ' ')" -eq 2
+grep -q "050000004c050000cc09000000010000,DualShock 4," "$db"
+grep -q "050000004c050000c405000000010000,DualShock 4," "$db"
+test ! -f "$tmp/env.sh"
+# Custom GUID run writes ONLY that single DualShock 4 line.
 sh omnipad-map.sh --db "$db" --platform "Mac OS X" --dry-run "$guid" >/dev/null
-sh omnipad-map.sh --db "$db" --platform "Mac OS X" --name "OmniPad DS4 v2" "$guid" >/dev/null
-count=$(grep -c "^${guid}," "$db")
-test "$count" -eq 1
-grep -q "OmniPad DS4 v2" "$db"
+sh omnipad-map.sh --db "$db" --platform "Mac OS X" "$guid" >/dev/null
+test "$(wc -l < "$db" | tr -d ' ')" -eq 1
+grep -q "x:b0,.*back:b8,start:b9,leftstick:b10,rightstick:b11,guide:b12,leftx:a0,lefty:a1,rightx:a2,righty:a5,lefttrigger:a3,righttrigger:a4,dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,platform:Mac OS X," "$db"
 ! sh omnipad-map.sh --db "$db" "bad-guid" >/dev/null 2>&1
-echo "omnipad-map.sh zero-install POSIX shell tests passed"
+echo "omnipad-map.sh DualShock 4-only POSIX shell tests passed"
 SH
 python3 - <<'PY'
 import pathlib, shutil, subprocess, tempfile
@@ -70,21 +70,10 @@ ps1 = pathlib.Path('omnipad-map.ps1').read_text(encoding='utf-8')
 expected = 'a:b1,b:b2,x:b0,y:b3,leftshoulder:b4,rightshoulder:b5,back:b8,start:b9,leftstick:b10,rightstick:b11,guide:b12,leftx:a0,lefty:a1,rightx:a2,righty:a5,lefttrigger:a3,righttrigger:a4,dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,'
 assert expected in ps1, 'PowerShell DS4 mapping does not match canonical layout'
 assert 'Join-Path $HOME ".omnipad\\gamecontrollerdb.txt"' in ps1
-assert 'env.ps1' in ps1 and 'env.cmd' in ps1
-# Ensure script never writes to emulator paths or registry.
+assert '050000004c050000cc09000000010000,DualShock 4,' in ps1
+assert '050000004c050000c405000000010000,DualShock 4,' in ps1
+assert 'env.ps1' not in ps1 and 'env.cmd' not in ps1 and 'Read-Host' not in ps1
 for banned in ('Registry::', 'HKCU:', 'HKLM:', 'Set-ExecutionPolicy'):
     assert banned not in ps1, f'Unexpected reference {banned} in omnipad-map.ps1'
-if shutil.which('pwsh'):
-    guid = '050000004c050000cc09000000010000'
-    with tempfile.TemporaryDirectory() as tmp:
-        db = pathlib.Path(tmp) / 'gamecontrollerdb.txt'
-        db.write_text('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n', encoding='utf-8')
-        subprocess.run(['pwsh', '-NoProfile', '-File', 'omnipad-map.ps1', '-Db', str(db), '-Platform', 'Windows', guid], check=True)
-        assert (pathlib.Path(str(db) + '.bak')).exists()
-        assert (pathlib.Path(tmp) / 'env.ps1').exists()
-        assert (pathlib.Path(tmp) / 'env.cmd').exists()
-        assert 'OmniPad DS4' in db.read_text(encoding='utf-8') and 'Other Pad' in db.read_text(encoding='utf-8')
-    print('omnipad-map.ps1 PowerShell runtime tests passed')
-else:
-    print('omnipad-map.ps1 static consistency checks passed (pwsh not installed on macOS host)')
+print('omnipad-map.ps1 DualShock 4-only static consistency checks passed')
 PY

@@ -49,11 +49,7 @@ Open **Connect → Bluetooth HID** and choose your paired computer. There is onl
 
 *(If Windows reports that running scripts is disabled, run once with `powershell -ExecutionPolicy Bypass -File "$HOME\.omnipad\omnipad-map.ps1"` — this does not change your system policy.)*
 
-Enter your phone's 32-hex SDL joystick GUID when prompted (or pass it as an argument). Each script saves a `.bak` backup if `gamecontrollerdb.txt` already exists, and writes only inside `.omnipad/`:
-
-- `omnipad-map.sh` / `omnipad-map.ps1` (the helper script itself)
-- `gamecontrollerdb.txt` (universal SDL mapping database)
-- `env.sh` on macOS/Linux, or `env.ps1` and `env.cmd` on Windows (`SDL_GAMECONTROLLERCONFIG` & `SDL_GAMECONTROLLERCONFIG_FILE` — source/call when launching any SDL-compatible game or emulator)
+No prompts — each script writes **only** DualShock 4 mapping entries into `.omnipad/gamecontrollerdb.txt` (creating a `.bak` backup if a file already exists). By default it writes Sony's DualShock 4 v2 & v1 Bluetooth GUIDs; if your phone reports a different SDL GUID, pass your 32-hex GUID as an argument. It never touches PCSX2, RPCS3, shadPS4, Steam, dotfiles, the Windows Registry, or any game folder.
 
 If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
 
