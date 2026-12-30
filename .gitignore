@@ -1,0 +1,8 @@
+build/
+*.apk*
+*.p12
+.pulse-sign
+__pycache__/
+*.dylib
+.DS_Store
+PulsePad-source.zip

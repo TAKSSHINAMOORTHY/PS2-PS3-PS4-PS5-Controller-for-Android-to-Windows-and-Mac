@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+mkdir -p build/tests
+javac -d build/tests Report.java ReportTest.java Dsu.java DsuTest.java
+java -ea -cp build/tests dev.tak.pulsepad.ReportTest
+python3 -c "import receiver; open('build/request','wb').write(receiver.subscribe())"
+java -ea -cp build/tests dev.tak.pulsepad.DsuTest > build/frames
+python3 - <<'PY'
+import receiver,struct
+with open('build/frames','rb') as f:
+    for i in range(2048):
+        b=f.read(100)
+        assert receiver.decode(b)==struct.pack('<H7B',i,i%9,1,255,128,64,i%256,255-i%256)
+        assert receiver.decode(b[:-1]+b'X') is None
+print('2048 DSU round trips passed')
+PY

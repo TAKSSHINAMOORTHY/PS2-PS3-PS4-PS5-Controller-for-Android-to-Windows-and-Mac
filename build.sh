@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+export PATH="$sdk/build-tools/35.0.0:$PATH"
+jar="$sdk/platforms/android-35/android.jar"
+mkdir -p build
+classes=$(mktemp -d build/classes.XXXXXX)
+javac --release 8 -cp "$jar" -d "$classes" Pad.java Report.java Dsu.java
+d8 --min-api 28 --lib "$jar" --output build "$classes"/dev/tak/pulsepad/*.class
+aapt2 link -I "$jar" --manifest AndroidManifest.xml -o build/app.apk
+(cd build; zip -q app.apk classes.dex)
+zipalign -f 4 build/app.apk build/aligned.apk
+umask 077
+if [ ! -e ../.pulse-sign ]; then
+ openssl rand -hex 28 > ../.pulse-sign
+fi
+export PASS=$(cat ../.pulse-sign)
+if [ ! -e ../pulse.p12 ]; then
+ keytool -genkeypair -alias pulse -keystore ../pulse.p12 -storepass:env PASS -keyalg RSA -keysize 3072 -validity 10000 -dname CN=PulsePad
+fi
+apksigner sign --ks ../pulse.p12 --ks-pass env:PASS --out PulsePad.apk build/aligned.apk
+apksigner verify --verbose PulsePad.apk
