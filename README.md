@@ -1,28 +1,44 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-# OmniPad 0.8.1 alpha
+# OmniPad 0.9.0 alpha
 
 ![OmniPad controller design preview](controller.jpg)
 
 Previously named PulsePad. Install OmniPad over the existing app to keep saved layouts. The Android application ID remains unchanged.
 
-Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. OmniPad never types keystrokes or asks for accessibility access.
+Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. Gamepad modes send controller reports. The optional PCSX2 Keys mode sends keyboard presses to the focused app. No accessibility access is required.
 
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.8.1-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.8.1-alpha)
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.9.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.9.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
-| Bluetooth HID | Generic gamepad recognized by the OS | Bluetooth HID support |
+| Gamepad | Original generic gamepad | Bluetooth HID gamepad support |
+| PlayStation layout | PlayStation-style button order and analog axes | Generic HID support and compatible host mapping |
+| PCSX2 Keys | Keyboard presses from the phone | Bluetooth keyboard support and matching game bindings |
 | Same Wi-Fi | Both devices join one private router | Emulator with DSU button support or optional receiver |
 | Phone hotspot | Computer joins the Android phone’s private hotspot | Emulator with DSU button support or optional receiver |
 | Wired USB | DSU packets through USB tethering | A working tether network adapter and the same DSU support or receiver |
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
 
-Open **Connect** to check the installed version. Controls respond visually even when disconnected. Wait for **BT ONLINE** or **DSU ONLINE** before checking input in your game.
+## Choose Bluetooth output on the phone
 
-## Testing on PCSX2
-Connect over Bluetooth HID. In PCSX2 Settings → Controllers, load the [OmniPad.ini](OmniPad.ini) input profile for the first SDL gamepad, or select Automatic Mapping for Controller Port 1 and pick your device. The game launcher may reset these bindings on startup. Check the device list if it does not respond. Wi-Fi, hotspot and USB tethering require a separate compatible DSU client or receiver.
+Open **Connect → Bluetooth HID** and pick a mode before selecting the paired computer. No PCSX2 profile or controller database is installed by the app.
+
+- **Gamepad** preserves the original reports (BT ONLINE).
+- **PlayStation layout** sends a generic gamepad with Square, Cross, Circle and Triangle in that order, two analog sticks, a hat and analog triggers (PS ONLINE). It does not identify as a Sony device. SDL automatic mapping depends on the receiving host.
+- **PCSX2 Keys** uses the keyboard bindings below (KEYS ONLINE). Focus the game first. Input goes to whichever app is focused. Disconnect before switching windows. This mode supports six simultaneous keys, digital stick directions including diagonals and digital triggers. Home is unbound. No Automatic Mapping step is needed if the bindings match.
+
+| Phone | Keyboard |
+|---|---|
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| D-pad | Arrow keys |
+| Left stick up, left, down, right | W, A, S, D |
+| Right stick up, left, down, right | T, F, G, H |
+| L1, R1, L2, R2, L3, R3 | Q, E, 1, 3, 2, 4 |
+| Start, Select (optional) | Return, Backspace |
+
+If the computer still sees the previous Bluetooth layout after reconnecting, it may have cached the descriptor. Remove the pairing on both devices and pair again. Physical device compatibility is unverified.
 
 ## Controller design
 
@@ -52,7 +68,7 @@ The editor reserves the top-centre menu. If OVERLAP appears, move controls apart
 
 ## Games, ports and other apps
 
-Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Apps with only keyboard or touch input cannot use OmniPad directly. This app does not inject controls into other Android apps on the same phone.
+Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Keyboard-only games require matching key bindings. This app does not inject controls into other Android apps on the same phone.
 
 For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use the optional **sdl_mapping.py** helper. Obtain the actual 32-character SDL joystick GUID from the host's joystick diagnostics. Run `python3 sdl_mapping.py YOUR_GUID` and import the printed line using the game's supported SDL mapping mechanism. The helper assumes report-order buttons, hat 0 and axes LX LY RX RY LT RT. If the host reorders axes, pass the observed indices, for example `--axes 0 1 3 4 2 5`. It prints text only and never edits system settings. See [SDL gamepad mappings](https://wiki.libsdl.org/SDL3/SDL_AddGamepadMapping).
 
@@ -74,7 +90,7 @@ Use a data-capable USB cable. Wired mode uses networking over USB, not a native 
 ## Bluetooth setup
 
 1. Pair your computer and phone through their normal Bluetooth settings. Confirm the matching code on both. Existing pairings can be reused.
-2. Open OmniPad and tap CONNECT → Bluetooth HID. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
+2. Open OmniPad and tap CONNECT → Bluetooth HID → Gamepad for the original gamepad mode. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
 3. Wait for BT ONLINE before pressing controls. If setup takes over 15 seconds, the app releases the profile. Check Bluetooth and retry. A paired phone alone does not establish a gamepad link.
 4. On Windows open joy.cpl and inspect Properties. On Mac check System Settings → Game Controllers if available, then test the emulator's input panel. In RPCS3 try Pads → Player 1 → SDL. In shadPS4 check the controller list. Select the phone or generic gamepad if detected. Assign gamepad controls if necessary. Avoid keyboard handlers.
 5. Choose Disconnect from the connection menu. Switching apps or locking stops the session. Returning requires a fresh selection.
@@ -140,7 +156,7 @@ When the activity pauses, OmniPad clears touch state, attempts a neutral report,
 - The D-pad uses eight directions and a neutral hat value of 8. Both sticks have radial dead zones of 8% and centre at 128.
 - Tap L2/R2 for full travel. Slide downward to progressively reduce pressure. Each finger owns one control until lifted.
 - Local touch haptics follow system preferences. Game rumble, mechanical resistance, motion and touchpad gestures are absent.
-- Report ID 1 carries two button bytes, one hat byte, then X, Y, Rx, Ry, Z and Rz. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
+- In original Gamepad mode, report ID 1 carries two button bytes, one hat byte, then X, Y, Rx, Ry, Z and Rz. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
 
 ## Source guide
 
@@ -150,6 +166,7 @@ When the activity pauses, OmniPad clears touch state, attempts a neutral report,
 | LinkChoice.java and LinkChoiceTest.java | Network interface ordering and private IPv4 validation |
 | Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
 | sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
+| BluetoothLayout.java | Phone-side Bluetooth layouts and keyboard conversion |
 | Report.java | HID descriptor and input encoding |
 | Dsu.java | [DSU protocol](https://v1993.github.io/cemuhook-protocol/) v1001 server, checksums, subscription and state encoding |
 | receiver.py and mac.c | Optional host translation and experimental macOS backend |

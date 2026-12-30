@@ -53,7 +53,7 @@ public class Pad extends Activity {
         Session s=session;
         if(s==null || !s.online)return;
         try{
-            if(s.hid.sendReport(s.target,1,data))return;
+            if(s.hid.sendReport(s.target,1,s.output.encode(data)))return;
         }catch(RuntimeException ignored){}
         stop("SEND FAILED");
     }
@@ -68,7 +68,7 @@ public class Pad extends Activity {
         pad.removeCallbacks(s.timeout);
         if(s.hid==null)return;
         if(s.online){
-            try{s.hid.sendReport(s.target,1,new Report().bytes());}catch(RuntimeException ignored){}
+            try{s.hid.sendReport(s.target,1,s.output.encode(new Report().bytes()));}catch(RuntimeException ignored){}
         }
         try{s.hid.disconnect(s.target);}catch(RuntimeException ignored){}
         try{s.hid.unregisterApp();}catch(RuntimeException ignored){}
@@ -129,7 +129,7 @@ public class Pad extends Activity {
                 item.setOnClickListener(v->{
                     card.dismiss();
                     if(i<3 && connected)stop("CONNECT");
-                    if(i==0)bluetooth();
+                    if(i==0)chooseMode();
                     else if(i==1)wifiMenu();
                     else if(i==2)addresses(LinkChoice.USB);
                     else if(i==3)pad.zoneMenu();
@@ -218,6 +218,14 @@ public class Pad extends Activity {
                 net.start();
             }).setNegativeButton("Cancel",null).show();
     }
+    BluetoothLayout mode=BluetoothLayout.GAMEPAD;
+    void chooseMode(){
+        BluetoothLayout[] modes=BluetoothLayout.values();
+        String[] names=new String[modes.length];
+        for(int i=0;i<names.length;i++)names[i]=modes[i].title;
+        new AlertDialog.Builder(this).setTitle("Bluetooth output")
+            .setItems(names,(d,i)->{mode=modes[i];bluetooth();}).show();
+    }
     void bluetooth(){
         if(adapter==null){label("NO BLUETOOTH");return;}
         if(Build.VERSION.SDK_INT>=31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT")!=0){
@@ -237,11 +245,13 @@ public class Pad extends Activity {
             new AlertDialog.Builder(this).setTitle("Choose your Mac or PC")
                 .setItems(names,(d,i)->new AlertDialog.Builder(this)
                     .setTitle("Connect to "+list.get(i).getName()+"?")
-                    .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Choose Disconnect in the status menu or leave OmniPad to disconnect.")
+                    .setMessage(mode==BluetoothLayout.KEYS?
+                        "PCSX2 Keys sends keyboard presses to the focused app. Focus the game before touching controls. Both sticks use digital directions. Disconnect before switching apps. Bluetooth accessories may pause.":
+                        mode.title+" uses generic HID. Automatic mapping depends on the host. Bluetooth accessories may pause. If the old layout persists, pair again.")
                     .setNegativeButton("Cancel",null)
                     .setPositiveButton("Connect",(dialog,which)->{
                         if(resumed && session==null){
-                            session=new Session(list.get(i));
+                            session=new Session(list.get(i),mode);
                             session.start();
                         }
                     }).show()).show();
@@ -252,7 +262,8 @@ public class Pad extends Activity {
         BluetoothHidDevice hid;
         boolean online;
         final Runnable timeout=()->{if(session==this && !online)stop("TRY AGAIN");};
-        Session(BluetoothDevice device){target=device;}
+        final BluetoothLayout output;
+        Session(BluetoothDevice device,BluetoothLayout output){target=device;this.output=output;}
         void start(){
             label("CONNECTING");
             pad.postDelayed(timeout,15000);
@@ -268,7 +279,9 @@ public class Pad extends Activity {
             if(session!=this){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings(
-                "OmniPad","Wireless gamepad","OmniPad",BluetoothHidDevice.SUBCLASS2_GAMEPAD,Report.descriptor());
+                "OmniPad",output.title,"OmniPad",
+                output==BluetoothLayout.KEYS?BluetoothHidDevice.SUBCLASS1_KEYBOARD:BluetoothHidDevice.SUBCLASS2_GAMEPAD,
+                output.descriptor());
             try{
                 if(hid.registerApp(info,null,null,getMainExecutor(),this))return;
             }catch(RuntimeException ignored){}
@@ -295,18 +308,18 @@ public class Pad extends Activity {
             if(value==BluetoothProfile.STATE_DISCONNECTED){stop("CONNECT");return;}
             if(value!=BluetoothProfile.STATE_CONNECTED)return;
             try{
-                if(!hid.sendReport(d,1,new Report().bytes())){stop("SEND FAILED");return;}
+                if(!hid.sendReport(d,1,output.encode(new Report().bytes()))){stop("SEND FAILED");return;}
                 pad.reset();
                 online=true;
                 pad.setKeepScreenOn(true);
                 pad.removeCallbacks(timeout);
-                label("BT ONLINE");
+                label(output==BluetoothLayout.KEYS?"KEYS ONLINE":output==BluetoothLayout.PS?"PS ONLINE":"BT ONLINE");
             }catch(RuntimeException e){stop("BT FAILED");}
         }
         public void onGetReport(BluetoothDevice d,byte type,byte id,int size){
             if(session!=this || !target.equals(d))return;
             try{
-                if(type==1 && id==1)hid.replyReport(d,type,id,state);
+                if(type==1 && id==1)hid.replyReport(d,type,id,output.encode(state));
                 else hid.reportError(d,(byte)2);
             }catch(RuntimeException e){stop("BT FAILED");}
         }

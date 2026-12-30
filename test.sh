@@ -1,7 +1,8 @@
 #!/bin/bash
 set -eu
 mkdir -p build/tests
-javac -d build/tests Report.java ReportTest.java Dsu.java DsuTest.java Layout.java LayoutTest.java LinkChoice.java LinkChoiceTest.java
+javac -d build/tests BluetoothLayout.java BluetoothLayoutTest.java Report.java ReportTest.java Dsu.java DsuTest.java Layout.java LayoutTest.java LinkChoice.java LinkChoiceTest.java
+java -ea -cp build/tests dev.tak.pulsepad.BluetoothLayoutTest
 java -ea -cp build/tests dev.tak.pulsepad.ReportTest
 java -ea -cp build/tests dev.tak.pulsepad.LayoutTest
 java -ea -cp build/tests dev.tak.pulsepad.LinkChoiceTest

@@ -37,7 +37,7 @@ export default function Phone(){
   useEffect(()=>{
     const node=area.current, art=screen()
     const cover=new Image()
-    cover.src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.8.1"
+    cover.src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.9.0"
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
     if(!gl)return
@@ -105,5 +105,5 @@ export default function Phone(){
     node.onpointermove=tilt;node.onpointerleave=reset;node.onpointerup=reset
     return ()=>{cover.onload=null;resize.disconnect();cancelAnimationFrame(frame);canvas.remove();texture.dispose();phone.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});renderer.dispose()}
   },[])
-  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"><img className="flat" src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.8.1" alt="OmniPad Android gamepad with two analog sticks and a directional pad" width="2000" height="960" fetchPriority="high"/></div>
+  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"><img className="flat" src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg?v=0.9.0" alt="OmniPad Android gamepad with two analog sticks and a directional pad" width="2000" height="960" fetchPriority="high"/></div>
 }
