@@ -1,8 +1,8 @@
-# PulsePad 0.3.0 alpha
+# PulsePad 0.4.0 alpha
 
-Use an Android phone as a multitouch gamepad on a Mac or Windows PC. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
+Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
 
-[Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.3.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.3.0-alpha)
+[Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.4.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.4.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -11,6 +11,30 @@ Use an Android phone as a multitouch gamepad on a Mac or Windows PC. Play over B
 | Wired USB | DSU packets through USB tethering | A working tether network adapter and the same DSU support or receiver |
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
+
+## Make the phone fit your hands
+
+Tap **CONNECT** before starting a session. If connected, tap the top status to disconnect first. Settings stay on the phone.
+
+| Menu | How to use it |
+|---|---|
+| L / R touch zones | Enable either half independently. Touch empty space to create a neutral stick at your fingertip, drag to steer and release to centre. Disabled halves keep fixed sticks. |
+| Layout & sensitivity | Drag any button, stick or D-pad. Tap the top-centre edit menu to tune the selection. |
+| Select a group | Tap each control you want in the group. Drag any selected control to move them together. Use Clear selection to start over. |
+| Size & sensitivity | Apply a size from 50–175% or a response setting from 50–200% to the selected controls. Apply previews the changes. Choose Save layout to persist them. |
+| Test controls offline | Try combinations without pairing or sending input. Tap TEST · EXIT to leave. |
+
+The editor reserves the top-centre menu. If OVERLAP appears, move controls apart or reduce their size before saving. Discard changes restores the last save. Restore default layout resets positions, sensitivity and sizes, then Save layout confirms the reset.
+
+**Touch priority:** visible buttons take priority over enlarged touch targets. A stick drag cannot press another button or switch sticks when crossing the centre. Hold the stick and tap a button with another finger. Each stick accepts one finger at a time. The menu stays reserved.
+
+**Sensitivity:** higher stick gain reaches full travel sooner. D-pad gain reduces the distance needed for a direction. Trigger gain changes how quickly downward movement eases off pressure. Digital buttons stay on/off. Their sensitivity adjusts the extra area around the button, from no padding to 30 layout units, without changing its visible size.
+
+## Games, ports and other apps
+
+Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Apps with only keyboard or touch input cannot use PulsePad directly. This app does not inject controls into other Android apps on the same phone.
+
+For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use the optional **sdl_mapping.py** helper. Obtain the actual 32-character SDL joystick GUID from the host's joystick diagnostics. Run `python3 sdl_mapping.py YOUR_GUID` and import the printed line using the game's supported SDL mapping mechanism. The helper assumes report-order buttons, hat 0 and axes LX LY RX RY LT RT. If the host reorders axes, pass the observed indices, for example `--axes 0 1 3 4 2 5`. It prints text only and never edits system settings. See [SDL gamepad mappings](https://wiki.libsdl.org/SDL3/SDL_AddGamepadMapping).
 
 ## Features
 
@@ -88,6 +112,8 @@ When the activity pauses or loses focus, PulsePad clears touch state, attempts a
 | File | Purpose |
 |---|---|
 | Pad.java | Android UI, connection selection, touch ownership and Bluetooth lifecycle |
+| Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
+| sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
 | Report.java | HID descriptor and input encoding |
 | Dsu.java | [DSU protocol](https://v1993.github.io/cemuhook-protocol/) v1001 server, checksums, subscription and state encoding |
 | receiver.py and mac.c | Optional host translation and experimental macOS backend |
