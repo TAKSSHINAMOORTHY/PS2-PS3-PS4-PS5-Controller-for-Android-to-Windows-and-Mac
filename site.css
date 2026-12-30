@@ -45,7 +45,10 @@ html,body{overflow-x:clip}
 .cmdbox>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stepbadge{font:700 11px 'Courier New',monospace;letter-spacing:1px;color:#fff;background:var(--blue);padding:6px 12px;border-radius:20px}
 .cmdbox h3{font-size:24px;letter-spacing:-.04em;margin:0 0 8px;color:var(--ink)}
-.cmdlead{font-size:15px;margin-bottom:16px;color:#323846}
+.cmdlead{font-size:15px;margin-bottom:14px;color:#323846}
+.ostabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ostabs button{font-size:13px;padding:8px 14px;border-radius:10px;background:#fff;border-color:#c6d0f5;color:var(--ink)}
+.ostabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .cmdbox a{font-size:14px;color:var(--blue)}
 .cmdrow{display:flex;gap:12px;align-items:center;background:#101724;color:#e6eefc;border-radius:14px;padding:15px 16px;margin-bottom:16px}
 .cmdrow code{flex:1;overflow-x:auto;white-space:nowrap;font:500 13px/1.4 'Courier New',monospace}

@@ -64,3 +64,27 @@ grep -q "OmniPad DS4 v2" "$db"
 ! sh omnipad-map.sh --db "$db" "bad-guid" >/dev/null 2>&1
 echo "omnipad-map.sh zero-install POSIX shell tests passed"
 SH
+python3 - <<'PY'
+import pathlib, shutil, subprocess, tempfile
+ps1 = pathlib.Path('omnipad-map.ps1').read_text(encoding='utf-8')
+expected = 'a:b1,b:b2,x:b0,y:b3,leftshoulder:b4,rightshoulder:b5,back:b8,start:b9,leftstick:b10,rightstick:b11,guide:b12,leftx:a0,lefty:a1,rightx:a2,righty:a5,lefttrigger:a3,righttrigger:a4,dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,'
+assert expected in ps1, 'PowerShell DS4 mapping does not match canonical layout'
+assert 'Join-Path $HOME ".omnipad\\gamecontrollerdb.txt"' in ps1
+assert 'env.ps1' in ps1 and 'env.cmd' in ps1
+# Ensure script never writes to emulator paths or registry.
+for banned in ('Registry::', 'HKCU:', 'HKLM:', 'Set-ExecutionPolicy'):
+    assert banned not in ps1, f'Unexpected reference {banned} in omnipad-map.ps1'
+if shutil.which('pwsh'):
+    guid = '050000004c050000cc09000000010000'
+    with tempfile.TemporaryDirectory() as tmp:
+        db = pathlib.Path(tmp) / 'gamecontrollerdb.txt'
+        db.write_text('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n', encoding='utf-8')
+        subprocess.run(['pwsh', '-NoProfile', '-File', 'omnipad-map.ps1', '-Db', str(db), '-Platform', 'Windows', guid], check=True)
+        assert (pathlib.Path(str(db) + '.bak')).exists()
+        assert (pathlib.Path(tmp) / 'env.ps1').exists()
+        assert (pathlib.Path(tmp) / 'env.cmd').exists()
+        assert 'OmniPad DS4' in db.read_text(encoding='utf-8') and 'Other Pad' in db.read_text(encoding='utf-8')
+    print('omnipad-map.ps1 PowerShell runtime tests passed')
+else:
+    print('omnipad-map.ps1 static consistency checks passed (pwsh not installed on macOS host)')
+PY

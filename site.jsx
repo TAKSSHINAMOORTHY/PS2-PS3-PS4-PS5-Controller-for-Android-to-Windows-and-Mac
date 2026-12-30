@@ -6,10 +6,12 @@ const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
 const release=repo+'/releases/tag/v0.11.0-alpha'
 const apk=repo+'/releases/download/v0.11.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
-const setupCmd='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"'
-const scriptUrl=home+'omnipad-map.sh'
+const setupCmdSh='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"'
+const setupCmdPs='$d="$HOME\\.omnipad"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest "https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.ps1" -OutFile "$d\\omnipad-map.ps1" -UseBasicParsing; & "$d\\omnipad-map.ps1"'
+const scriptShUrl=home+'omnipad-map.sh'
+const scriptPsUrl=home+'omnipad-map.ps1'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
-const description='Download OmniPad v0.11.0-alpha by Taksshinamoorthy V T. Turn your Android phone into a universal DualShock 4-layout Bluetooth gamepad for Mac and Windows, with a zero-install ~/.omnipad/ SDL mapping helper.'
+const description='Download OmniPad v0.11.0-alpha by Taksshinamoorthy V T. Turn your Android phone into a universal DualShock 4-layout Bluetooth gamepad for Mac, Linux and Windows, with zero-install local SDL mapping scripts.'
 const app={
  '@context':'https://schema.org','@type':'MobileApplication','@id':home+'#app',
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
@@ -43,10 +45,12 @@ function Icon({name}){
 function Brand(){return <a className="brand" href="#top"><img src="OMNI_LOGO_URI" width="39" height="39" alt=""/>OmniPad</a>}
 export default function Site(){
  const [mode,select]=useState(0)
+ const [osTab,setOsTab]=useState(0)
  const [copied,setCopied]=useState(false)
  const [,title,protocol,...steps]=modes[mode]
+ const activeCmd=osTab===0?setupCmdSh:setupCmdPs
  function copyCmd(){
-  navigator.clipboard?.writeText(setupCmd).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1800)}).catch(()=>{})
+  navigator.clipboard?.writeText(activeCmd).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1800)}).catch(()=>{})
  }
  return <>
  <Head>
@@ -103,14 +107,15 @@ export default function Site(){
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
  <div className="cmdbox highlight">
-  <div><span className="stepbadge">★ RECOMMENDED · ZERO INSTALLS · UNIVERSAL</span><a href={scriptUrl}>View omnipad-map.sh <Icon name="arrow"/></a></div>
+  <div><span className="stepbadge">★ RECOMMENDED · ZERO INSTALLS · MAC, LINUX &amp; WINDOWS</span><a href={osTab===0?scriptShUrl:scriptPsUrl}>View {osTab===0?'omnipad-map.sh':'omnipad-map.ps1'} <Icon name="arrow"/></a></div>
   <h3>Save your universal DualShock 4 SDL mapping locally</h3>
-  <p className="cmdlead">Run this one command in Terminal on macOS or Linux. It uses only built-in <code>sh</code> — no Python, Homebrew, or extra libraries required — and never modifies PCSX2, RPCS3, shadPS4, or any game.</p>
-  <div className="cmdrow"><code>{setupCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
+  <p className="cmdlead">{osTab===0?<>Run in Terminal on <b>macOS or Linux</b>. Uses only built-in <code>sh</code> — no Python, Homebrew, or extra libraries required.</>:<>Run in <b>Windows PowerShell</b> (built into Windows 10/11) — no Python or extra libraries required. If scripts are disabled, run once with <code>powershell -ExecutionPolicy Bypass -File &quot;$HOME\.omnipad\omnipad-map.ps1&quot;</code>.</>}</p>
+  <div className="ostabs"><button type="button" aria-pressed={osTab===0} onClick={()=>{setOsTab(0);setCopied(false)}}>macOS / Linux (sh)</button><button type="button" aria-pressed={osTab===1} onClick={()=>{setOsTab(1);setCopied(false)}}>Windows (PowerShell)</button></div>
+  <div className="cmdrow"><code>{activeCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
   <ul className="cmdfacts">
-   <li><b>Saved in ~/.omnipad/</b> — keeps <code>omnipad-map.sh</code>, <code>gamecontrollerdb.txt</code> and <code>env.sh</code> in one local folder.</li>
-   <li><b>Works with any SDL app</b> — source <code>~/.omnipad/env.sh</code> or import <code>gamecontrollerdb.txt</code> without touching app configs.</li>
-   <li><b>Safe &amp; reversible</b> — creates a <code>.bak</code> backup before updating and never edits shell dotfiles.</li>
+   <li><b>Saved in {osTab===0?'~/.omnipad/':'%USERPROFILE%\\.omnipad\\'}</b> — keeps the script, <code>gamecontrollerdb.txt</code> and {osTab===0?<code>env.sh</code>:<><code>env.ps1</code> / <code>env.cmd</code></>} in one local folder.</li>
+   <li><b>Works with any SDL app</b> — source/call the env helper or import <code>gamecontrollerdb.txt</code> without modifying PCSX2, RPCS3, shadPS4, Steam, or any game.</li>
+   <li><b>Safe &amp; reversible</b> — creates a <code>.bak</code> backup before updating and never edits shell profiles, dotfiles, or the Windows Registry.</li>
   </ul>
  </div>
  </section>

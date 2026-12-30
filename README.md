@@ -37,17 +37,25 @@ Open **Connect → Bluetooth HID** and choose your paired computer. There is onl
 
 *(Button `b13` touchpad click is declared in the 14-button DS4 descriptor and held at 0, followed by the 6-bit vendor counter field to match the 9-byte DualShock 4 Report ID 1 format.)*
 
-**Universal zero-install SDL mapping helper (no Python/libraries, no emulator modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). To save a universal DualShock 4 SDL mapping strictly in `~/.omnipad/` using only built-in POSIX shell (`sh` — no Python, Homebrew, Xcode CLT, or extra libraries), run:
+**Universal zero-install SDL mapping helper (macOS, Linux & Windows — no Python/libraries, no emulator modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). Use built-in shell tools to save a universal DualShock 4 SDL mapping strictly inside `~/.omnipad/` (never touching PCSX2, RPCS3, shadPS4, Steam, dotfiles, registry, or any game):
+
+**macOS / Linux (`sh`):**
 
     mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"
 
-Enter your phone's 32-hex SDL joystick GUID when prompted (or pass it as an argument). The script saves a `.bak` backup if `~/.omnipad/gamecontrollerdb.txt` already exists, and writes:
+**Windows (built-in PowerShell):**
 
-- `~/.omnipad/omnipad-map.sh` (the helper script itself)
-- `~/.omnipad/gamecontrollerdb.txt` (universal SDL mapping database)
-- `~/.omnipad/env.sh` (`export SDL_GAMECONTROLLERCONFIG=...` and `SDL_GAMECONTROLLERCONFIG_FILE=...` — source it when launching any SDL-compatible game or emulator)
+    $d="$HOME\.omnipad"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest "https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.ps1" -OutFile "$d\omnipad-map.ps1" -UseBasicParsing; & "$d\omnipad-map.ps1"
 
-It never touches PCSX2, RPCS3, shadPS4, Steam, shell dotfiles, or any game folder. Supports `--dry-run`, `--db PATH`, `--platform TAG`, and `--name NAME`. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
+*(If Windows reports that running scripts is disabled, run once with `powershell -ExecutionPolicy Bypass -File "$HOME\.omnipad\omnipad-map.ps1"` — this does not change your system policy.)*
+
+Enter your phone's 32-hex SDL joystick GUID when prompted (or pass it as an argument). Each script saves a `.bak` backup if `gamecontrollerdb.txt` already exists, and writes only inside `.omnipad/`:
+
+- `omnipad-map.sh` / `omnipad-map.ps1` (the helper script itself)
+- `gamecontrollerdb.txt` (universal SDL mapping database)
+- `env.sh` on macOS/Linux, or `env.ps1` and `env.cmd` on Windows (`SDL_GAMECONTROLLERCONFIG` & `SDL_GAMECONTROLLERCONFIG_FILE` — source/call when launching any SDL-compatible game or emulator)
+
+If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
 
 ## Controller design
 
