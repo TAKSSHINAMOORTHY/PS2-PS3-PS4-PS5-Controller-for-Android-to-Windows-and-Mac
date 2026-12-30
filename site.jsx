@@ -3,8 +3,8 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.10.0-alpha'
-const apk=repo+'/releases/download/v0.10.0-alpha/OmniPad.apk'
+const release=repo+'/releases/tag/v0.11.0-alpha'
+const apk=repo+'/releases/download/v0.11.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
 const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
@@ -13,13 +13,13 @@ const app={
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
  author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
  operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.10.0-alpha',downloadUrl:apk,installUrl:release,
+ softwareVersion:'0.11.0-alpha',downloadUrl:apk,installUrl:release,
  image:home+'controller.jpg',isAccessibleForFree:true,
  offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
- featureList:['Bluetooth HID gamepad (SELECT & START default)','In-app real-controller bindings & SDL/PCSX2 export','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks and custom layouts']
+ featureList:['Single DualShock 4 / PlayStation Bluetooth HID layout','In-app DS4 bindings & SDL/PCSX2 mapping export','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks and custom layouts']
 }
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID. Choose Gamepad (standard HID) or PlayStation layout, then select the computer.','When BT ONLINE or PS ONLINE appears, select the gamepad in your game or emulator. For PCSX2, copy real-controller bindings from Connect → Controller bindings or SDL / PCSX2 map.','SELECT and START are visible by default. Android BluetoothHidDevice cannot set a Sony/Microsoft VID/PID, so SDL needs your phone’s 32-char GUID in game_controller_db.txt for Automatic Mapping (or manual binding once). Keyboard fallback is opt-in only.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select your computer. OmniPad uses one controller layout: DualShock 4 / PlayStation (no keyboard mode).','When DS4 ONLINE appears, select the gamepad in your game or emulator. For PCSX2, open Connect → DS4 bindings or DS4 SDL / PCSX2 map to copy the DualShock 4 bindings.','SELECT and START are visible by default. Android BluetoothHidDevice cannot advertise Sony’s VID/PID (054C:09CC), so add your phone’s 32-char SDL GUID with our DS4 line to game_controller_db.txt once for PCSX2 Automatic Mapping.'],
  ['Wi-Fi','Shared Wi-Fi','DSU · UDP 26760','Connect the phone and computer to the same trusted Wi-Fi network.','Tap Connect → Wi-Fi & hotspot → Same Wi-Fi. Select the phone’s Wi-Fi address and tap Start.','Enter the displayed phone IP in your DSU client or receiver. Wait for DSU ONLINE.','Use a private network. Guest networks may block local traffic. DSU is unencrypted and the first subscriber can read your inputs.'],
  ['Hotspot','Phone hotspot','DSU · UDP 26760','Enable a password-protected Android hotspot and join it from your computer.','Tap Connect → Wi-Fi & hotspot → Phone hotspot. Select the gateway address or enter it manually.','Tap Start and use the displayed address in the DSU client or receiver.','No router needed. Other computer traffic may use your mobile data. Some phones limit hotspot connections to local services.'],
  ['USB','USB tethering','DSU · UDP 26760','Plug in a data cable and enable USB tethering on Android. Check that your computer sees a network adapter.','Tap Connect → USB tethering. Choose the phone’s tether interface and tap Start.','Connect your DSU client or receiver to the displayed phone address.','The cable carries network data. This mode requires compatible tethering support, which may be unavailable on macOS. Disable sharing when finished.']
@@ -30,7 +30,7 @@ const faq=[
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
  ['How do I customize the controls?', 'SELECT and START are visible by default. Open Connect → Move buttons to drag controls, Sensitivity to tune one control, or Create button to toggle Start and Select. Choose Edit menu → Save layout to keep changes.'],
- ['Why does PCSX2 say "No generic bindings were generated for device SDL-0"?', 'Android’s BluetoothHidDevice API does not let apps advertise a Sony or Microsoft VID/PID, so SDL treats the phone as a generic joystick until its 32-char GUID is added to PCSX2’s game_controller_db.txt (or you bind controls once manually). Open Connect → Controller bindings or SDL / PCSX2 map in OmniPad to copy real-gamepad bindings or generate the database line. Keyboard fallback is opt-in only.'],
+ ['Why does PCSX2 say "No generic bindings were generated for device SDL-0"?', 'Android’s BluetoothHidDevice API does not let apps advertise Sony’s VID/PID (054C:09CC), so SDL treats the phone as a generic joystick until its 32-char GUID is added once to PCSX2’s game_controller_db.txt. Open Connect → DS4 bindings or DS4 SDL / PCSX2 map in OmniPad to copy the DualShock 4 mapping line or [Pad1] bindings. Once added, PCSX2 Automatic Mapping binds every DualShock 4 control automatically.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
  ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
@@ -69,7 +69,7 @@ export default function Site(){
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.10.0 ALPHA</a>
+ <a className="version" href={release}><b/> V0.11.0 ALPHA</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
  <p>Use your phone as a Bluetooth gamepad for Mac and Windows. Play games and emulators with your own button layout.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>
