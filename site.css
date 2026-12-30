@@ -35,3 +35,6 @@ aside{padding:5%;background:var(--blue);color:white;border-radius:24px}aside h2{
 @media(max-width:920px){.hero{min-height:0}.actions{gap:16px;font-size:14px}.download{padding:16px}.intro p{font-size:17px}h1{font-size:6.2vw}.hint{bottom:-6%}.features{gap:3%}}
 @media(max-width:720px){nav{padding:17px 0}.links{display:none}.hero{flex-direction:column;padding:46px 0 30px;gap:20px}.intro{width:100%}h1{font-size:min(12.45vw,76px);margin:18px 0}.intro p{width:100%;max-width:420px}.scene{width:105%;margin:0}.actions{margin:24px 0 15px;gap:20px}.hint{bottom:0;right:3%;font-size:11px}.section{padding:52px 0}.features,.guide,.faq{grid-template-columns:1fr;gap:28px}h2{margin:14px 0 30px}h3{margin-top:8px}.tabs{gap:5px}button{font-size:14px;padding:11px 12px}.guide,aside{padding:26px}.faq{gap:0}footer{flex-direction:column;gap:20px}.brand{font-size:23px}.source{padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Keep decorative orbits inside the viewport on narrow phones. */
+html,body{overflow-x:clip}
+@media(max-width:360px){.actions{flex-wrap:wrap;gap:14px}.tabs button{padding:10px}.guide{padding:20px}.guide li{gap:12px}}
