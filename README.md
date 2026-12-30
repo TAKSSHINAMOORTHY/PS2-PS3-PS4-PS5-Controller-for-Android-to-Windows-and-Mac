@@ -1,165 +1,44 @@
-<img src="omnipad.svg" width="80" alt="OmniPad logo"/>
+<img src="omnipad.svg" width="80" alt="OmniPad logo">
 
-# OmniPad 0.7.0 alpha
+# OmniPad 0.12.0 · Android Bluetooth gamepad
 
-![OmniPad controller design preview](controller.jpg)
+Turn an Android phone into a Bluetooth HID controller for compatible games, ports and emulators on Mac and Windows. OmniPad sends joystick reports directly from the phone. It needs no internet permission, account, desktop receiver or keyboard bindings.
 
-Previously named PulsePad. Install OmniPad over the existing app to keep saved layouts. The Android application ID remains unchanged.
+[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS4-Controller/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.12.0)
 
-Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. OmniPad never types keystrokes or asks for accessibility access.
-
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.7.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.7.0-alpha)
-
-| Mode | How it reaches the game | What the computer needs |
-|---|---|---|
-| Bluetooth HID | Generic gamepad recognized by the OS | Bluetooth HID support |
-| Same Wi-Fi | Both devices join one private router | Emulator with DSU button support or optional receiver |
-| Phone hotspot | Computer joins the Android phone’s private hotspot | Emulator with DSU button support or optional receiver |
-| Wired USB | DSU packets through USB tethering | A working tether network adapter and the same DSU support or receiver |
-
-Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
-
-## Controller design
-
-The controller features a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Layout & sensitivity, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
-
-Render.java generates shaded surfaces at build time from height fields, surface normals and directional light. Skin.java composites the resulting bitmaps with Android hardware acceleration. The preview above is a design render, not a device screenshot.
-
-## Make the phone fit your hands
-
-Tap **CONNECT** before starting a session. If connected, tap the top status to disconnect first. Settings stay on the phone.
-
-| Menu | How to use it |
-|---|---|
-| Floating sticks | Enable either half independently. Touch empty space to create a neutral stick at your fingertip, drag to steer and release to centre. Disabled halves keep fixed sticks. |
-| Layout & sensitivity | Drag any button, stick or D-pad. Tap the top-centre edit menu to tune the selection. |
-| Select a group | Tap each control you want in the group. Drag any selected control to move them together. Use Clear selection to start over. |
-| Size & sensitivity | Apply a size from 50–175% or a response setting from 50–200% to the selected controls. Apply previews the changes. Choose Save layout to persist them. |
-| Offline test | Try combinations without pairing or sending input. Tap TEST · EXIT to leave. |
-
-The editor reserves the top-centre menu. If OVERLAP appears, move controls apart or reduce their size before saving. Discard changes restores the last save. Restore default layout resets positions, sensitivity and sizes, then Save layout confirms the reset.
-
-**Touch priority:** visible buttons take priority over enlarged touch targets. A stick drag cannot press another button or switch sticks when crossing the centre. Hold the stick and tap a button with another finger. Each stick accepts one finger at a time. The menu stays reserved.
-
-**Sensitivity:** higher stick gain reaches full travel sooner. D-pad gain reduces the distance needed for a direction. Trigger gain changes how quickly downward movement eases off pressure. Digital buttons stay on/off. Their sensitivity adjusts the extra area around the button, from no padding to 30 layout units, without changing its visible size.
-
-## Games, ports and other apps
-
-Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Apps with only keyboard or touch input cannot use OmniPad directly. This app does not inject controls into other Android apps on the same phone.
-
-For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use the optional **sdl_mapping.py** helper. Obtain the actual 32-character SDL joystick GUID from the host's joystick diagnostics. Run `python3 sdl_mapping.py YOUR_GUID` and import the printed line using the game's supported SDL mapping mechanism. The helper assumes report-order buttons, hat 0 and axes LX LY RX RY LT RT. If the host reorders axes, pass the observed indices, for example `--axes 0 1 3 4 2 5`. It prints text only and never edits system settings. See [SDL gamepad mappings](https://wiki.libsdl.org/SDL3/SDL_AddGamepadMapping).
-
-## Features
-
-- Hold a stick, trigger and face button together. Each touch stays assigned to its original control until released.
-- Use the two independent sticks for movement and camera control. Their dead zones reduce drift and releasing returns them to centre.
-- Move around the eight-way directional pad for diagonals. L3 and R3 have dedicated buttons so clicking does not disturb the sticks.
-- Tap L2 or R2 for full pressure, then slide down for finer control. A bar shows the current value.
-- The phone gives local touch feedback when allowed by Android. There is no game-driven vibration, adaptive resistance, motion sensing or touchpad simulation.
-- Tap the top-centre status to stop. Locking the screen or leaving the app also ends the session. There is no automatic startup.
-
-## Compatibility
-
-Use Android 9 or newer with the Bluetooth HID Device profile. Manufacturers can omit this profile. Both computers receive the same standards-based gamepad report. OmniPad does not guess the OS from the computer name, impersonate Sony hardware or advertise XInput. Games that require XInput or a specific controller may ignore it. RPCS3 and shadPS4 are intended targets. Physical compatibility and latency are unverified.
-
-Use a data-capable USB cable. Wired mode uses networking over USB, not a native USB HID descriptor. If the computer does not expose a tether network interface, choose Wi-Fi or Bluetooth. In particular, do not assume Android USB tethering works on your Mac.
+![OmniPad landscape gamepad with dual analog sticks, triggers and D-pad](controller.jpg)
 
 ## Bluetooth setup
 
-1. Pair your computer and phone through their normal Bluetooth settings. Confirm the matching code on both. Existing pairings can be reused.
-2. Open OmniPad and tap CONNECT → Bluetooth HID. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
-3. Wait for BT ONLINE before pressing controls. If setup takes over 15 seconds, the app releases the profile. Check Bluetooth and retry. A paired phone alone does not establish a gamepad link.
-4. On Windows open joy.cpl and inspect Properties. On Mac check System Settings → Game Controllers if available, then test the emulator's input panel. In RPCS3 try Pads → Player 1 → SDL. In shadPS4 check the controller list. Select the phone or generic gamepad if detected. Assign gamepad controls if necessary. Avoid keyboard handlers.
-5. Tap the connection status to disconnect. Switching apps or locking stops the session. Returning requires a fresh selection.
+1. Install the signed APK on Android 9 or later. Install over an earlier OmniPad build signed with the same key to retain layouts. Your phone must support the Bluetooth HID Device profile.
+2. Pair the computer in Android Bluetooth settings. Confirm the pairing code on both devices.
+3. Open OmniPad, tap **CONNECT → Bluetooth HID**, allow Nearby devices if prompted, and select the paired computer. Wait for **BT ONLINE**.
+4. Keep the phone unlocked with OmniPad in front. Start the game and select the phone as a gamepad. Save the controller bindings in your game. Some games only scan at launch.
+5. Tap **BT ONLINE**, lock the phone or leave OmniPad to stop sending input. Bluetooth peripherals connected to the phone may pause during play.
 
-## Wi-Fi and wired setup
+## Controls
 
-Choose one connection below. The Android phone hosts the DSU server in every mode. Controller packets travel locally. OmniPad does not turn on sharing or change network settings.
+- Use both analog sticks, an eight-way D-pad, four face buttons, L1/R1, L3/R3, Share, Options and Home together. Press L2 or R2 for full input and slide down to reduce it.
+- In **Floating sticks**, enable either screen half independently. Start on empty space to steer. Buttons take priority and a second finger can press one while you move.
+- Open **Layout & sensitivity** to drag individual controls or a group. Use the top-centre edit menu to adjust size and sensitivity, then save the layout locally.
+- **Offline test** lets you check touches and local haptic feedback. The controller does not provide game-driven rumble or adaptive trigger resistance.
 
-### Same Wi-Fi
+## Compatibility and Mac launchers
 
-Connect both devices to the same private router. Tap **CONNECT → Wi-Fi & hotspot → Same Wi-Fi**. Choose the phone’s Wi-Fi IPv4 address, often on wlan0. Use the phone IP, not the router address. Avoid guest networks with client isolation.
+God of War I gameplay was confirmed on an iQOO 11 with PCSX2 2.2.0 on macOS during Bluetooth testing. SpartanPort’s SDL3 library detected Cross. Other devices, game versions and Windows configurations may differ. Games requiring XInput or a specific branded controller may not accept generic HID.
 
-### Android phone hotspot
+For games with built-in joystick support, pair directly and configure the game. For SDL games, use **sdl_mapping.py** with the actual joystick GUID and axis order. Our Mac reported LX, LY, RX, RY, L2 and R2 at indices 0, 1, 3, 4, 2 and 5.
 
-1. Enable a password-protected hotspot in Android settings. Connect the Mac or Windows PC to that hotspot before opening OmniPad. No external router is needed. The computer may use mobile data for other traffic.
-2. Tap **CONNECT → Wi-Fi & hotspot → Phone hotspot**. Match the phone address with the computer’s Wi-Fi gateway. On Windows run `ipconfig` and check Default Gateway under Wi-Fi. On macOS check Router under Wi-Fi details → TCP/IP.
-3. If Android hides the hotspot interface, choose **Enter hotspot gateway manually** and type that IPv4 address without a port. Interface names vary across phones. The list uses name hints only. A device that blocks local hotspot traffic may require shared Wi-Fi instead.
+Optional scripts for the tested Mac installations require Python 3 with x86_64 support. Extract the source archive and run these commands from its folder. Connect only OmniPad and keep the terminal open.
 
-### Wired alternative
+- Run `bash Check-Bluetooth.command` once and follow the prompts to save your mapping. This uses the SDL library bundled in /Applications/God of War I.app.
+- Quit PCSX2, then run `bash Play-God-of-War.command`. Press and release Cross to start. The launcher temporarily loads a gamepad-only Pad 1 profile and restores your settings on normal exit. If interrupted, check build/Pad1.before.
+- For the tested iQOO 11, close SpartanPort and run `bash Play-SpartanPort.command` with /Applications/SpartanPort.app installed. Press Cross to launch with the SDL3 mapping.
 
-Enable Android USB tethering with a data cable. Verify the computer has a tether adapter. Tap **CONNECT → USB tethering** and choose the phone USB interface. Disable sharing yourself afterwards.
+These scripts use your existing installations. Games, system firmware and emulators are not included.
 
-### Start playing
+## Build and test
 
-1. Tap **Start**. In the emulator add the phone IP and UDP port **26760** as a DSU source, or run the optional receiver below. Only one active subscriber is supported.
-2. Wait for **DSU ONLINE**. If the phone keeps showing its IP, check the selected address and network isolation. When changing networks, tap the status to stop, then start again with the new address.
+Use a JDK, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME if your SDK is outside the default Mac location. Run `bash test.sh` with Python 3 and Java installed, then `bash build.sh`. The build signs OmniPad.apk with the local keystore in the parent directory. Keep the signing files private. A new key cannot update the published APK in place.
 
-**Privacy** — DSU is unencrypted and unauthenticated. The first subscribing private address can receive your gamepad inputs. Use a private link only. Never expose port 26760 to the internet. The app binds to the selected phone address. The subscription expires after five seconds without renewal.
-
-## Optional desktop receiver
-
-Download and extract the source for this release. Run commands from that directory. Replace 192.168.1.25 with the IP shown on your phone. Start OmniPad first. Stop the receiver with Ctrl+C.
-
-### Windows
-
-Use Python 3 and [vgamepad](https://pypi.org/project/vgamepad/). Review its virtual bus driver requirements before installing. A driver installation may require administrator approval. If you prefer no driver changes, use Bluetooth or direct DSU.
-
-    py -m pip install vgamepad
-    py receiver.py 192.168.1.25
-
-Check joy.cpl for the virtual Xbox controller, then select it in the emulator. Cross/Circle/Square/Triangle correspond to A/B/X/Y. Share and Options map to Back and Start.
-
-### macOS
-
-The experimental IOKit backend requires Xcode command line tools and permission to create virtual HID devices. Compilation succeeded but virtual HID creation was refused on the test Mac. Prefer direct Bluetooth or emulator-native DSU. Do not disable system protections.
-
-    clang -dynamiclib mac.c -framework IOKit -framework CoreFoundation -o pad.dylib
-    python3 receiver.py 192.168.1.25
-
-The receiver requests fresh input every second and releases controls after about 250 ms without valid packets. The phone targets one state sample every 8 ms while subscribed. This is a scheduling target, not measured latency. Packet loss or taps shorter than a sampling interval can lose input.
-
-## Normal phone use
-
-Launch is idle. OmniPad never turns Bluetooth on or off, changes the phone name, unpairs devices, starts at boot, runs a background service or changes tethering settings. The Android Internet permission enables local UDP networking. There is no cloud service. Pairing and permission grants remain in Android unless you remove them. Display orientation and screen wake requests are scoped to the activity.
-
-Android temporarily disables its HID Host service during HID Device registration, including setup. Bluetooth input accessories connected to the phone can be interrupted and may need reconnection afterwards. See [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)).
-
-When the activity pauses or loses focus, OmniPad clears touch state, attempts a neutral report, disconnects the gamepad profile and unregisters. Interrupted links may prevent delivery of the last report. Android controls final cleanup if the process dies.
-
-## Controls and protocol
-
-- Cross, Circle, Square, Triangle, L1, R1, Share, Options, L3, R3 and Home occupy button bits 0 through 10. Home is a gamepad button.
-- The D-pad uses eight directions and a neutral hat value of 8. Both sticks have radial dead zones of 8% and centre at 128.
-- Tap L2/R2 for full travel. Slide downward to progressively reduce pressure. Each finger owns one control until lifted.
-- Local touch haptics follow system preferences. Game rumble, mechanical resistance, motion and touchpad gestures are absent.
-- Report ID 1 carries two button bytes, one hat byte, then X, Y, Rx, Ry, Z and Rz. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
-
-## Source guide
-
-| File | Purpose |
-|---|---|
-| Pad.java | Android UI, connection selection, touch ownership and Bluetooth lifecycle |
-| LinkChoice.java and LinkChoiceTest.java | Network interface ordering and private IPv4 validation |
-| Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
-| sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
-| Report.java | HID descriptor and input encoding |
-| Dsu.java | [DSU protocol](https://v1993.github.io/cemuhook-protocol/) v1001 server, checksums, subscription and state encoding |
-| receiver.py and mac.c | Optional host translation and experimental macOS backend |
-| ReportTest.java, DsuTest.java and test.sh | Input tests and Java-to-Python protocol checks |
-| AndroidManifest.xml, build.sh and publish.sh | Permissions, packaging, signing and prerelease tooling |
-
-## Build and validation
-
-Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, rejected bad checksums and all 2,048 digital button combinations across varied hats and triggers. They do not verify live network transport, drivers or emulator recognition.
-
-Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs OmniPad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
-
-Before stable release test Mac and Windows separately. Verify idle launch, permission denial, canceled selection, timeout, two sticks plus buttons, trigger ranges, switching apps while holding a button, screen lock, Bluetooth loss and reconnection. Check normal phone accessories afterwards. Measure end-to-end latency with high-speed video of touch and host response across repeated trials.
-
-
-## Website
-
-The project website uses Next.js and Three.js. Edit site.jsx for copy, setup steps and links, phone.jsx for the 3D handset, and site.css for responsive styling. The on-screen controller is a rendered preview. It does not pair with a computer.
-
-Use Node.js 22 or newer. Run `npm install` then `npm run build`. site-build.mjs exports a static page and embeds the compiled scripts and styles in index.html. Commit the regenerated index.html alongside changes to the source. GitHub Pages serves the root of main. Keep .nojekyll in place.
+For the Next.js and Three.js site, run `npm install` and `npm run build`. GitHub Pages serves index.html and omnipad-web.js from the repository root.

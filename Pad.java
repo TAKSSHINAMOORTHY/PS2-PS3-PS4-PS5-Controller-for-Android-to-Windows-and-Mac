@@ -9,13 +9,11 @@ import android.view.*;
 import android.widget.*;
 import android.content.SharedPreferences;
 import java.util.*;
-import java.net.*;
 
 public class Pad extends Activity {
     SurfacePad pad;
     BluetoothAdapter adapter;
     Session session;
-    Dsu net;
     byte[] state=new Report().bytes();
     String status="CONNECT";
     boolean resumed, permissionGranted;
@@ -41,14 +39,13 @@ public class Pad extends Activity {
     public void onWindowFocusChanged(boolean focus){
         super.onWindowFocusChanged(focus);
         if(focus)getWindow().getDecorView().setSystemUiVisibility(5894);
-        else if(session!=null || net!=null)stop("CONNECT");
+        else if(session!=null)stop("CONNECT");
     }
     void label(String value){status=value;pad.invalidate();}
     void update(Report r){
         byte[] data=r.bytes();
         if(Arrays.equals(data,state))return;
         state=data;
-        if(net!=null)net.input=data;
         pad.invalidate();
         Session s=session;
         if(s==null || !s.online)return;
@@ -60,7 +57,6 @@ public class Pad extends Activity {
     void stop(String message){
         Session s=session;
         session=null;
-        if(net!=null){net.running=false;net=null;}
         pad.setKeepScreenOn(false);
         pad.reset();
         label(message);
@@ -79,15 +75,16 @@ public class Pad extends Activity {
         if(resumed)bluetooth();else permissionGranted=true;
     }
     void menu(){
-        if(session!=null || net!=null){stop("CONNECT");return;}
+        pad.reset();
+        if(session!=null){stop("CONNECT");return;}
         Dialog card=new Dialog(this,android.R.style.Theme_Material_Dialog_NoActionBar);
         float dp=getResources().getDisplayMetrics().density;
         LinearLayout column=new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         int gap=(int)(16*dp);
         column.setPadding(gap,gap,gap,gap);
-        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Layout & sensitivity","Offline test"};
-        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Move, resize and tune","Try your controls"};
+        String[] options={"Bluetooth HID","Floating sticks","Layout & sensitivity","Offline test"};
+        String[] info={"Pair directly","Left and right zones","Move, resize and tune","Try your controls"};
         TextView heading=new TextView(this);
         android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
         logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
@@ -99,7 +96,7 @@ public class Pad extends Activity {
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
         column.addView(heading);
-        for(int row=0;row<3;row++){
+        for(int row=0;row<2;row++){
             LinearLayout band=new LinearLayout(this);
             column.addView(band);
             for(int col=0;col<2;col++){
@@ -126,10 +123,8 @@ public class Pad extends Activity {
                 item.setOnClickListener(v->{
                     card.dismiss();
                     if(i==0)bluetooth();
-                    else if(i==1)wifiMenu();
-                    else if(i==2)addresses(LinkChoice.USB);
-                    else if(i==3)pad.zoneMenu();
-                    else if(i==4)pad.edit();
+                    else if(i==1)pad.zoneMenu();
+                    else if(i==2)pad.edit();
                     else {pad.preview=true;label("TEST · EXIT");}
                 });
             }
@@ -142,74 +137,6 @@ public class Pad extends Activity {
         card.getWindow().setBackgroundDrawable(shell);
         card.show();
         card.getWindow().setLayout(Math.min((int)(540*dp),(int)(pad.getWidth()*.92f)),WindowManager.LayoutParams.WRAP_CONTENT);
-    }
-    void wifiMenu(){
-        new AlertDialog.Builder(this).setTitle("Wi-Fi connection")
-            .setItems(new String[]{"Same Wi-Fi · both devices on one router",
-                "Phone hotspot · computer joins this phone"},
-                (d,i)->addresses(i)).setNegativeButton("Cancel",null).show();
-    }
-    void addresses(int mode){
-        boolean hotspot=mode==LinkChoice.HOTSPOT;
-        ArrayList<NetworkInterface> interfaces=new ArrayList<>();
-        ArrayList<InetAddress> ips=new ArrayList<>();
-        ArrayList<String> names=new ArrayList<>();
-        try{
-            Enumeration<NetworkInterface> all=NetworkInterface.getNetworkInterfaces();
-            if(all!=null)interfaces.addAll(Collections.list(all));
-            interfaces.sort(Comparator.comparingInt(n->LinkChoice.rank(n.getName(),mode)));
-            for(NetworkInterface nic:interfaces){
-                for(InetAddress a:Collections.list(nic.getInetAddresses())){
-                    if(a instanceof Inet4Address && a.isSiteLocalAddress() && !ips.contains(a)){
-                        ips.add(a);
-                        names.add(a.getHostAddress()+"   ·   "+nic.getName());
-                    }
-                }
-            }
-        }catch(SocketException | SecurityException ignored){
-            // Some Android builds hide tethering interfaces. Offer numeric entry below.
-        }
-        String help=hotspot?"Join this phone’s hotspot on the computer. Match its gateway below."
-            :mode==LinkChoice.USB?"Enable USB tethering. Choose the phone’s USB address."
-            :"Join the same Wi-Fi on both devices. Choose the phone’s Wi-Fi address.";
-        names.add(hotspot?"Enter hotspot gateway manually":"Enter phone IPv4 manually");
-        new AlertDialog.Builder(this).setTitle(help)
-            .setItems(names.toArray(new String[0]),(d,i)->{
-                if(i<ips.size())confirmNetwork(ips.get(i));
-                else manualAddress(hotspot);
-            }).setNegativeButton("Cancel",null).show();
-    }
-    void manualAddress(boolean hotspot){
-        EditText field=new EditText(this);
-        field.setSingleLine();
-        field.setHint("IPv4 address without port");
-        field.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
-        new AlertDialog.Builder(this).setTitle(hotspot?"Hotspot gateway":"Phone address")
-            .setMessage(hotspot?"Use the Wi-Fi Default Gateway from Windows ipconfig or the Mac Wi-Fi Router address.":"Use this phone’s private IPv4 address.")
-            .setView(field).setPositiveButton("Continue",(d,w)->{
-                InetAddress addr=LinkChoice.parse(field.getText().toString());
-                if(addr==null){pad.tip("Enter a private IPv4 address.");return;}
-                confirmNetwork(addr);
-            }).setNegativeButton("Cancel",null).show();
-    }
-    void confirmNetwork(InetAddress addr){
-        new AlertDialog.Builder(this).setTitle(addr.getHostAddress()+":26760")
-            .setMessage("Start here, then use this phone IP in the receiver or DSU client. Trust only private networks. The first subscriber can read your controls. Tap the status to stop.")
-            .setPositiveButton("Start",(v,w)->{
-                if(!resumed)return;
-                net=new Dsu(addr,(source,msg)->runOnUiThread(()->{
-                    if(source!=net)return;
-                    if(msg==null){
-                        stop("NETWORK ERROR");
-                        pad.tip("Check the phone address and network, then retry.");
-                        return;
-                    }
-                    if(!source.online)pad.reset();
-                    label(msg);
-                }));
-                pad.setKeepScreenOn(true);
-                net.start();
-            }).setNegativeButton("Cancel",null).show();
     }
     void bluetooth(){
         if(adapter==null){label("NO BLUETOOTH");return;}
@@ -475,7 +402,8 @@ public class Pad extends Activity {
             if(action==3||action==1){reset();return true;}
             if(action==6)owners.delete(e.getPointerId(idx));
             if(action==0||action==5){
-                if(!preview && (session==null || !session.online) && (net==null || !net.online))return true;
+                // Idle touches give local feedback. Never queue held inputs during pairing.
+                if(session!=null && !session.online)return true;
                 if(Math.abs(a-500)<125 && b>=0 && b<96)return true;
                 int i=layout.route(a,b);
                 if(i>=0 && owners.indexOfValue(i)<0){

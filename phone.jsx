@@ -37,10 +37,10 @@ export default function Phone(){
   useEffect(()=>{
     const node=area.current, art=screen()
     const cover=new Image()
-    cover.src="OMNIPAD_COVER_URL"
+    cover.src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg"
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
-    if(!gl){cover.onload=()=>art.getContext('2d').drawImage(cover,0,0,1000,480);art.className='flat';node.appendChild(art);return ()=>art.remove()}
+    if(!gl)return
     const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true})
     renderer.setPixelRatio(Math.min(2,devicePixelRatio))
     const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.1,100)
@@ -105,5 +105,5 @@ export default function Phone(){
     node.onpointermove=tilt;node.onpointerleave=reset;node.onpointerup=reset
     return ()=>{cover.onload=null;resize.disconnect();cancelAnimationFrame(frame);canvas.remove();texture.dispose();phone.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});renderer.dispose()}
   },[])
-  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"/>
+  return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the OmniPad landscape controller layout"><img className="flat" src="https://taksshinamoorthy.github.io/PS4-Controller/controller.jpg" alt="OmniPad Android gamepad with two analog sticks and a directional pad" width="2000" height="960" fetchPriority="high"/></div>
 }
