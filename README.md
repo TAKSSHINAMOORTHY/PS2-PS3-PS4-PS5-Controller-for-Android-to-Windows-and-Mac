@@ -37,17 +37,17 @@ Open **Connect → Bluetooth HID** and choose your paired computer. There is onl
 
 *(Button `b13` touchpad click is declared in the 14-button DS4 descriptor and held at 0, followed by the 6-bit vendor counter field to match the 9-byte DualShock 4 Report ID 1 format.)*
 
-**Universal local SDL mapping helper (no emulator/app modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). To generate a universal DualShock 4 SDL mapping stored strictly in `~/.omnipad/` (never touching PCSX2, RPCS3, shadPS4, shell dotfiles, or any game), run:
+**Universal zero-install SDL mapping helper (no Python/libraries, no emulator modification):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`). To save a universal DualShock 4 SDL mapping strictly in `~/.omnipad/` using only built-in POSIX shell (`sh` — no Python, Homebrew, Xcode CLT, or extra libraries), run:
 
-    mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.py -o "$HOME/.omnipad/omnipad-map.py" && python3 "$HOME/.omnipad/omnipad-map.py"
+    mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"
 
-The script performs a read-only SDL query for your connected OmniPad GUID (or prompts for the 32-hex GUID), saves a `.bak` backup if `~/.omnipad/gamecontrollerdb.txt` already exists, and writes:
+Enter your phone's 32-hex SDL joystick GUID when prompted (or pass it as an argument). The script saves a `.bak` backup if `~/.omnipad/gamecontrollerdb.txt` already exists, and writes:
 
-- `~/.omnipad/omnipad-map.py` (the helper script itself)
+- `~/.omnipad/omnipad-map.sh` (the helper script itself)
 - `~/.omnipad/gamecontrollerdb.txt` (universal SDL mapping database)
 - `~/.omnipad/env.sh` (`export SDL_GAMECONTROLLERCONFIG=...` and `SDL_GAMECONTROLLERCONFIG_FILE=...` — source it when launching any SDL-compatible game or emulator)
 
-You can also pass `YOUR_GUID`, `--list`, `--dry-run`, or `--db PATH`. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
+It never touches PCSX2, RPCS3, shadPS4, Steam, shell dotfiles, or any game folder. Supports `--dry-run`, `--db PATH`, `--platform TAG`, and `--name NAME`. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
 
 ## Controller design
 

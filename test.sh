@@ -39,37 +39,28 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(lines) == 1 and 'OmniPad DS4 Updated' in lines[0]
 print('DualShock 4 SDL mapping and PCSX2 binding tests passed')
 PY
-python3 - <<'PY'
-import importlib.util, pathlib, tempfile
-spec = importlib.util.spec_from_file_location('omnipad_map', 'omnipad-map.py')
-mod = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(mod)
-# Confirm default output is strictly ~/.omnipad/ (never inside any emulator directory).
-default_db = str(mod.default_db_path())
-assert default_db.endswith('/.omnipad/gamecontrollerdb.txt') or default_db.endswith('\\.omnipad\\gamecontrollerdb.txt')
-for banned in ('pcsx2', 'rpcs3', 'shadps4', 'steam'):
-    assert banned not in default_db.lower(), f'Default path must be app-agnostic, got {default_db}'
-guid = '050000004c050000cc09000000010000'
-line = mod.build_mapping(guid, platform='Mac OS X')
-for token in ('x:b0,', 'a:b1,', 'b:b2,', 'y:b3,', 'back:b8,', 'start:b9,', 'guide:b12,',
-              'leftx:a0,', 'lefty:a1,', 'rightx:a2,', 'righty:a5,', 'lefttrigger:a3,', 'righttrigger:a4,',
-              'dpup:h0.1,', 'platform:Mac OS X,'):
-    assert token in line, f'Missing {token} in {line}'
-with tempfile.TemporaryDirectory() as tmp:
-    db = pathlib.Path(tmp) / 'gamecontrollerdb.txt'
-    db.write_text('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n', encoding='utf-8')
-    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X']) == 0
-    backup = pathlib.Path(str(db) + '.bak')
-    assert backup.exists() and 'Other Pad' in backup.read_text(encoding='utf-8')
-    env_sh = pathlib.Path(tmp) / 'env.sh'
-    assert env_sh.exists()
-    env_text = env_sh.read_text(encoding='utf-8')
-    assert 'SDL_GAMECONTROLLERCONFIG=' in env_text and 'SDL_GAMECONTROLLERCONFIG_FILE=' in env_text
-    text = db.read_text(encoding='utf-8')
-    assert 'Other Pad' in text and 'OmniPad DS4' in text
-    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X', '--dry-run']) == 0
-    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X', '--name', 'OmniPad DS4 v2']) == 0
-    rows = [r for r in db.read_text(encoding='utf-8').splitlines() if r.startswith(guid)]
-    assert len(rows) == 1 and 'OmniPad DS4 v2' in rows[0]
-print('omnipad-map.py universal local helper tests passed')
-PY
+sh -n omnipad-map.sh
+sh - <<'SH'
+set -eu
+guid="050000004c050000cc09000000010000"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+db="$tmp/gamecontrollerdb.txt"
+printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n' > "$db"
+sh omnipad-map.sh --db "$db" --platform "Mac OS X" "$guid" >/dev/null
+test -f "$db.bak"
+grep -q "Other Pad" "$db.bak"
+grep -q "Other Pad" "$db"
+grep -q "x:b0,.*back:b8,start:b9,leftstick:b10,rightstick:b11,guide:b12,leftx:a0,lefty:a1,rightx:a2,righty:a5,lefttrigger:a3,righttrigger:a4,dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,platform:Mac OS X," "$db"
+test -f "$tmp/env.sh"
+. "$tmp/env.sh"
+test -n "$SDL_GAMECONTROLLERCONFIG"
+test "$SDL_GAMECONTROLLERCONFIG_FILE" = "$db"
+sh omnipad-map.sh --db "$db" --platform "Mac OS X" --dry-run "$guid" >/dev/null
+sh omnipad-map.sh --db "$db" --platform "Mac OS X" --name "OmniPad DS4 v2" "$guid" >/dev/null
+count=$(grep -c "^${guid}," "$db")
+test "$count" -eq 1
+grep -q "OmniPad DS4 v2" "$db"
+! sh omnipad-map.sh --db "$db" "bad-guid" >/dev/null 2>&1
+echo "omnipad-map.sh zero-install POSIX shell tests passed"
+SH

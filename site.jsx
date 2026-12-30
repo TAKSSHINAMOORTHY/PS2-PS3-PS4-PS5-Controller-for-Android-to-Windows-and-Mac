@@ -6,8 +6,8 @@ const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
 const release=repo+'/releases/tag/v0.11.0-alpha'
 const apk=repo+'/releases/download/v0.11.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
-const setupCmd='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.py -o "$HOME/.omnipad/omnipad-map.py" && python3 "$HOME/.omnipad/omnipad-map.py"'
-const scriptUrl=home+'omnipad-map.py'
+const setupCmd='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"'
+const scriptUrl=home+'omnipad-map.sh'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
 const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
 const app={
@@ -103,9 +103,9 @@ export default function Site(){
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
  <div className="cmdbox">
-  <div><small>UNIVERSAL SDL MAPPING HELPER (STORED IN ~/.OMNIPAD)</small><a href={scriptUrl}>View omnipad-map.py <Icon name="arrow"/></a></div>
+  <div><small>UNIVERSAL SDL MAPPING HELPER (ZERO INSTALLS · ~/.OMNIPAD)</small><a href={scriptUrl}>View omnipad-map.sh <Icon name="arrow"/></a></div>
   <div className="cmdrow"><code>{setupCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
-  <p>Saves the script and mapping strictly inside <code>~/.omnipad/</code> (<code>gamecontrollerdb.txt</code> and <code>env.sh</code>). Never modifies PCSX2, RPCS3, shadPS4, shell dotfiles, or any game app.</p>
+  <p>Pure built-in shell script — no Python, libraries, or packages required. Saves strictly inside <code>~/.omnipad/</code> (<code>gamecontrollerdb.txt</code> and <code>env.sh</code>) and never modifies PCSX2, RPCS3, shadPS4, shell dotfiles, or any game app.</p>
  </div>
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
