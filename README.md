@@ -1,13 +1,14 @@
-# PulsePad 0.4.0 alpha
+# PulsePad 0.5.0 alpha
 
 Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
 
-[Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.4.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.4.0-alpha)
+[Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.5.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.5.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
 | Bluetooth HID | Generic gamepad recognized by the OS | Bluetooth HID support |
-| Wi-Fi | DSU packets over a private LAN | Emulator with DSU button support or optional receiver |
+| Same Wi-Fi | Both devices join one private router | Emulator with DSU button support or optional receiver |
+| Phone hotspot | Computer joins the Android phone’s private hotspot | Emulator with DSU button support or optional receiver |
 | Wired USB | DSU packets through USB tethering | A working tether network adapter and the same DSU support or receiver |
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
@@ -61,11 +62,26 @@ Use a data-capable USB cable. Wired mode uses networking over USB, not a native 
 
 ## Wi-Fi and wired setup
 
-1. **Wi-Fi** — put both devices on the same trusted private network. Avoid guest networks that block communication between devices.
-2. **USB alternative** — plug in a data cable and enable USB tethering manually in Android settings. Verify a new network adapter appears on the computer. Tethering can share mobile data. Disable it manually when finished.
-3. In PulsePad tap CONNECT and select Wi-Fi or USB tethering. Both display private IPv4 addresses. Choose the phone interface matching your connection, often wlan0 for Wi-Fi or rndis0/usb0 for tethering. Interface names vary. Choosing Wi-Fi while a cable is attached still routes over Wi-Fi.
-4. Tap Start. In a compatible emulator add a DSU/Cemuhook input source using the displayed **phone IPv4** and UDP port **26760**. Select slot 0 (first pad). Alternatively run the receiver below. Only one active subscriber is supported.
-5. Wait for DSU ONLINE. Test the sticks and buttons in the emulator. If the IP remains on screen, check the interface, UDP access and whether another client has subscribed. Stop and restart to change clients.
+Choose one connection below. The Android phone hosts the DSU server in every mode. Controller packets travel locally. PulsePad does not turn on sharing or change network settings.
+
+### Same Wi-Fi
+
+Connect both devices to the same private router. Tap **CONNECT → Wi-Fi · DSU → Same Wi-Fi**. Choose the phone’s Wi-Fi IPv4 address, often on wlan0. Use the phone IP, not the router address. Avoid guest networks with client isolation.
+
+### Android phone hotspot
+
+1. Enable a password-protected hotspot in Android settings. Connect the Mac or Windows PC to that hotspot before opening PulsePad. No external router is needed. The computer may use mobile data for other traffic.
+2. Tap **CONNECT → Wi-Fi · DSU → Phone hotspot**. Match the phone address with the computer’s Wi-Fi gateway. On Windows run `ipconfig` and check Default Gateway under Wi-Fi. On macOS check Router under Wi-Fi details → TCP/IP.
+3. If Android hides the hotspot interface, choose **Enter hotspot gateway manually** and type that IPv4 address without a port. Interface names vary across phones. The list uses name hints only. A device that blocks local hotspot traffic may require shared Wi-Fi instead.
+
+### Wired alternative
+
+Enable Android USB tethering with a data cable. Verify the computer has a tether adapter. Tap **CONNECT → USB tethering · DSU** and choose the phone USB interface. Disable sharing yourself afterwards.
+
+### Start playing
+
+1. Tap **Start**. In the emulator add the phone IP and UDP port **26760** as a DSU source, or run the optional receiver below. Only one active subscriber is supported.
+2. Wait for **DSU ONLINE**. If the phone keeps showing its IP, check the selected address and network isolation. When changing networks, tap the status to stop, then start again with the new address.
 
 **Privacy** — DSU is unencrypted and unauthenticated. The first subscribing private address can receive your gamepad inputs. Use a private link only. Never expose port 26760 to the internet. The app binds to the selected phone address. The subscription expires after five seconds without renewal.
 
@@ -112,6 +128,7 @@ When the activity pauses or loses focus, PulsePad clears touch state, attempts a
 | File | Purpose |
 |---|---|
 | Pad.java | Android UI, connection selection, touch ownership and Bluetooth lifecycle |
+| LinkChoice.java and LinkChoiceTest.java | Network interface ordering and private IPv4 validation |
 | Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
 | sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
 | Report.java | HID descriptor and input encoding |

@@ -83,45 +83,79 @@ public class Pad extends Activity {
         new AlertDialog.Builder(this).setTitle("Connect controller")
             .setItems(new String[]{"Bluetooth HID","Wi-Fi · DSU","USB tethering · DSU","L / R touch zones","Layout & sensitivity","Test controls offline"},
                 (dialog,i)->{if(i==0)bluetooth();
-                    else if(i<3)addresses(i==2);
+                    else if(i==1)wifiMenu();
+                    else if(i==2)addresses(LinkChoice.USB);
                     else if(i==3)pad.zoneMenu();
                     else if(i==4)pad.edit();
                     else {pad.preview=true;label("TEST · EXIT");}}).show();
     }
-    void addresses(boolean usb){
+    void wifiMenu(){
+        new AlertDialog.Builder(this).setTitle("Wi-Fi connection")
+            .setItems(new String[]{"Same Wi-Fi · both devices on one router",
+                "Phone hotspot · computer joins this phone"},
+                (d,i)->addresses(i)).setNegativeButton("Cancel",null).show();
+    }
+    void addresses(int mode){
+        boolean hotspot=mode==LinkChoice.HOTSPOT;
+        ArrayList<NetworkInterface> interfaces=new ArrayList<>();
         ArrayList<InetAddress> ips=new ArrayList<>();
         ArrayList<String> names=new ArrayList<>();
         try{
             Enumeration<NetworkInterface> all=NetworkInterface.getNetworkInterfaces();
-            while(all!=null && all.hasMoreElements()){
-                NetworkInterface nic=all.nextElement();
+            if(all!=null)interfaces.addAll(Collections.list(all));
+            interfaces.sort(Comparator.comparingInt(n->LinkChoice.rank(n.getName(),mode)));
+            for(NetworkInterface nic:interfaces){
                 for(InetAddress a:Collections.list(nic.getInetAddresses())){
-                    if(a instanceof Inet4Address && a.isSiteLocalAddress()){
-                        ips.add(a); names.add(nic.getName()+"   "+a.getHostAddress());
+                    if(a instanceof Inet4Address && a.isSiteLocalAddress() && !ips.contains(a)){
+                        ips.add(a);
+                        names.add(a.getHostAddress()+"   ·   "+nic.getName());
                     }
                 }
             }
-        }catch(SocketException e){label("NETWORK ERROR");return;}
-        String help=usb?"Enable USB tethering and choose its interface":"Join private Wi-Fi and choose its interface";
-        AlertDialog.Builder d=new AlertDialog.Builder(this).setTitle(help);
-        if(ips.isEmpty())d.setMessage("No private IPv4 address found. Connect first and retry.");
-        else d.setItems(names.toArray(new String[0]),(dialog,i)->{
-            InetAddress addr=ips.get(i);
-            new AlertDialog.Builder(this).setTitle(addr.getHostAddress()+":26760")
-                .setMessage("Enter this address in the DSU client or receiver. Use a trusted network only. The first subscriber can read controller input. Tap the status to stop.")
-                .setPositiveButton("Start",(v,w)->{
-                    if(!resumed)return;
-                    net=new Dsu(addr,(source,msg)->runOnUiThread(()->{
-                        if(source!=net)return;
-                        if(msg==null){stop("NETWORK ERROR");return;}
-                        if(!source.online)pad.reset();
-                        label(msg);
-                    }));
-                    pad.setKeepScreenOn(true);
-                    net.start();
-                }).setNegativeButton("Cancel",null).show();
-        });
-        d.setNegativeButton("Cancel",null).show();
+        }catch(SocketException | SecurityException ignored){
+            // Some Android builds hide tethering interfaces. Offer numeric entry below.
+        }
+        String help=hotspot?"Join this phone’s hotspot on the computer. Match its gateway below."
+            :mode==LinkChoice.USB?"Enable USB tethering. Choose the phone’s USB address."
+            :"Join the same Wi-Fi on both devices. Choose the phone’s Wi-Fi address.";
+        names.add(hotspot?"Enter hotspot gateway manually":"Enter phone IPv4 manually");
+        new AlertDialog.Builder(this).setTitle(help)
+            .setItems(names.toArray(new String[0]),(d,i)->{
+                if(i<ips.size())confirmNetwork(ips.get(i));
+                else manualAddress(hotspot);
+            }).setNegativeButton("Cancel",null).show();
+    }
+    void manualAddress(boolean hotspot){
+        EditText field=new EditText(this);
+        field.setSingleLine();
+        field.setHint("IPv4 address without port");
+        field.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        new AlertDialog.Builder(this).setTitle(hotspot?"Hotspot gateway":"Phone address")
+            .setMessage(hotspot?"Use the Wi-Fi Default Gateway from Windows ipconfig or the Mac Wi-Fi Router address.":"Use this phone’s private IPv4 address.")
+            .setView(field).setPositiveButton("Continue",(d,w)->{
+                InetAddress addr=LinkChoice.parse(field.getText().toString());
+                if(addr==null){pad.tip("Enter a private IPv4 address.");return;}
+                confirmNetwork(addr);
+            }).setNegativeButton("Cancel",null).show();
+    }
+    void confirmNetwork(InetAddress addr){
+        new AlertDialog.Builder(this).setTitle(addr.getHostAddress()+":26760")
+            .setMessage("Start here, then use this phone IP in the receiver or DSU client. Trust only private networks. The first subscriber can read your controls. Tap the status to stop.")
+            .setPositiveButton("Start",(v,w)->{
+                if(!resumed)return;
+                net=new Dsu(addr,(source,msg)->runOnUiThread(()->{
+                    if(source!=net)return;
+                    if(msg==null){
+                        stop("NETWORK ERROR");
+                        pad.tip("Check the phone address and network, then retry.");
+                        return;
+                    }
+                    if(!source.online)pad.reset();
+                    label(msg);
+                }));
+                pad.setKeepScreenOn(true);
+                net.start();
+            }).setNegativeButton("Cancel",null).show();
     }
     void bluetooth(){
         if(adapter==null){label("NO BLUETOOTH");return;}

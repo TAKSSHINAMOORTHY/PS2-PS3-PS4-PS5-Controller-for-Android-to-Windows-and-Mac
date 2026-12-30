@@ -1,9 +1,10 @@
 #!/bin/bash
 set -eu
 mkdir -p build/tests
-javac -d build/tests Report.java ReportTest.java Dsu.java DsuTest.java Layout.java LayoutTest.java
+javac -d build/tests Report.java ReportTest.java Dsu.java DsuTest.java Layout.java LayoutTest.java LinkChoice.java LinkChoiceTest.java
 java -ea -cp build/tests dev.tak.pulsepad.ReportTest
 java -ea -cp build/tests dev.tak.pulsepad.LayoutTest
+java -ea -cp build/tests dev.tak.pulsepad.LinkChoiceTest
 python3 -c "import receiver; open('build/request','wb').write(receiver.subscribe())"
 java -ea -cp build/tests dev.tak.pulsepad.DsuTest > build/frames
 python3 - <<'PY'
