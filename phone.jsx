@@ -36,9 +36,11 @@ export default function Phone(){
   const area=useRef(null)
   useEffect(()=>{
     const node=area.current, art=screen()
+    const cover=new Image()
+    cover.src="PULSEPAD_COVER_URL"
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
-    if(!gl){art.className='flat';node.appendChild(art);return ()=>art.remove()}
+    if(!gl){cover.onload=()=>art.getContext('2d').drawImage(cover,0,0,1000,480);art.className='flat';node.appendChild(art);return ()=>art.remove()}
     const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:true})
     renderer.setPixelRatio(Math.min(2,devicePixelRatio))
     const scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,.1,100)
@@ -85,6 +87,7 @@ export default function Phone(){
       if(Math.abs(x-phone.rotation.x)+Math.abs(y-phone.rotation.y)>.001)frame=requestAnimationFrame(render)
     }
     function draw(){cancelAnimationFrame(frame);render()}
+    cover.onload=()=>{art.getContext('2d').drawImage(cover,0,0,1000,480);texture.needsUpdate=true;draw()}
     const resize=new ResizeObserver(()=>{
       const w=node.clientWidth,h=node.clientHeight
       if(!w||!h)return
@@ -100,7 +103,7 @@ export default function Phone(){
     }
     function reset(){x=.25;y=-.22;draw()}
     node.onpointermove=tilt;node.onpointerleave=reset;node.onpointerup=reset
-    return ()=>{resize.disconnect();cancelAnimationFrame(frame);canvas.remove();texture.dispose();phone.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});renderer.dispose()}
+    return ()=>{cover.onload=null;resize.disconnect();cancelAnimationFrame(frame);canvas.remove();texture.dispose();phone.children.forEach(p=>{p.geometry.dispose();p.material.dispose()});renderer.dispose()}
   },[])
   return <div className="viewer" ref={area} role="img" aria-label="Interactive 3D phone showing the PulsePad landscape controller layout"/>
 }

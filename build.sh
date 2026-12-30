@@ -5,9 +5,12 @@ export PATH="$sdk/build-tools/35.0.0:$PATH"
 jar="$sdk/platforms/android-35/android.jar"
 mkdir -p build
 classes=$(mktemp -d build/classes.XXXXXX)
-javac --release 8 -cp "$jar" -d "$classes" Pad.java LinkChoice.java Layout.java Report.java Dsu.java
+mkdir -p build/render
+javac --release 8 -d build/render Render.java Layout.java Report.java
+java -Djava.awt.headless=true -cp build/render dev.tak.pulsepad.Render
+javac --release 8 -cp "$jar" -d "$classes" Pad.java Skin.java LinkChoice.java Layout.java Report.java Dsu.java
 d8 --min-api 28 --lib "$jar" --output build "$classes"/dev/tak/pulsepad/*.class
-aapt2 link -I "$jar" --manifest AndroidManifest.xml -o build/app.apk
+aapt2 link -A build/art -I "$jar" --manifest AndroidManifest.xml -o build/app.apk
 (cd build; zip -q app.apk classes.dex)
 zipalign -f 4 build/app.apk build/aligned.apk
 umask 077

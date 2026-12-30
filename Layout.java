@@ -3,7 +3,7 @@ package dev.tak.pulsepad;
 import java.util.Arrays;
 
 class Layout {
-    final float[] x={865,945,785,865,215,785,380,620,318,682,500,92,908,340,660,135};
+    final float[] x={865,945,785,865,215,785,380,620,318,682,500,92,908,375,625,135};
     final float[] y={338,258,258,178,65,65,130,130,435,435,375,65,65,292,292,258};
     final float[] size=new float[16], gain=new float[16];
     final boolean[] zones=new boolean[2];

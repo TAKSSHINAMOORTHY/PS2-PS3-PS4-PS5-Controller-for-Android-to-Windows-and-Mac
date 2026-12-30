@@ -1,8 +1,10 @@
-# PulsePad 0.5.0 alpha
+# PulsePad 0.6.0 alpha
+
+![PulsePad controller design preview](controller.jpg)
 
 Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
 
-[PulsePad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.5.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.5.0-alpha)
+[PulsePad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.6.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.6.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -13,17 +15,23 @@ Use an Android phone as a customizable multitouch joystick for native games, PC 
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
 
+## Controller design
+
+The 0.6 alpha adds a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Layout & sensitivity, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
+
+Render.java generates shaded surfaces at build time from height fields, surface normals and directional light. Skin.java composites the resulting bitmaps with Android hardware acceleration. The preview above is a design render, not a device screenshot.
+
 ## Make the phone fit your hands
 
 Tap **CONNECT** before starting a session. If connected, tap the top status to disconnect first. Settings stay on the phone.
 
 | Menu | How to use it |
 |---|---|
-| L / R touch zones | Enable either half independently. Touch empty space to create a neutral stick at your fingertip, drag to steer and release to centre. Disabled halves keep fixed sticks. |
+| Floating sticks | Enable either half independently. Touch empty space to create a neutral stick at your fingertip, drag to steer and release to centre. Disabled halves keep fixed sticks. |
 | Layout & sensitivity | Drag any button, stick or D-pad. Tap the top-centre edit menu to tune the selection. |
 | Select a group | Tap each control you want in the group. Drag any selected control to move them together. Use Clear selection to start over. |
 | Size & sensitivity | Apply a size from 50–175% or a response setting from 50–200% to the selected controls. Apply previews the changes. Choose Save layout to persist them. |
-| Test controls offline | Try combinations without pairing or sending input. Tap TEST · EXIT to leave. |
+| Offline test | Try combinations without pairing or sending input. Tap TEST · EXIT to leave. |
 
 The editor reserves the top-centre menu. If OVERLAP appears, move controls apart or reduce their size before saving. Discard changes restores the last save. Restore default layout resets positions, sensitivity and sizes, then Save layout confirms the reset.
 
@@ -66,17 +74,17 @@ Choose one connection below. The Android phone hosts the DSU server in every mod
 
 ### Same Wi-Fi
 
-Connect both devices to the same private router. Tap **CONNECT → Wi-Fi · DSU → Same Wi-Fi**. Choose the phone’s Wi-Fi IPv4 address, often on wlan0. Use the phone IP, not the router address. Avoid guest networks with client isolation.
+Connect both devices to the same private router. Tap **CONNECT → Wi-Fi & hotspot → Same Wi-Fi**. Choose the phone’s Wi-Fi IPv4 address, often on wlan0. Use the phone IP, not the router address. Avoid guest networks with client isolation.
 
 ### Android phone hotspot
 
 1. Enable a password-protected hotspot in Android settings. Connect the Mac or Windows PC to that hotspot before opening PulsePad. No external router is needed. The computer may use mobile data for other traffic.
-2. Tap **CONNECT → Wi-Fi · DSU → Phone hotspot**. Match the phone address with the computer’s Wi-Fi gateway. On Windows run `ipconfig` and check Default Gateway under Wi-Fi. On macOS check Router under Wi-Fi details → TCP/IP.
+2. Tap **CONNECT → Wi-Fi & hotspot → Phone hotspot**. Match the phone address with the computer’s Wi-Fi gateway. On Windows run `ipconfig` and check Default Gateway under Wi-Fi. On macOS check Router under Wi-Fi details → TCP/IP.
 3. If Android hides the hotspot interface, choose **Enter hotspot gateway manually** and type that IPv4 address without a port. Interface names vary across phones. The list uses name hints only. A device that blocks local hotspot traffic may require shared Wi-Fi instead.
 
 ### Wired alternative
 
-Enable Android USB tethering with a data cable. Verify the computer has a tether adapter. Tap **CONNECT → USB tethering · DSU** and choose the phone USB interface. Disable sharing yourself afterwards.
+Enable Android USB tethering with a data cable. Verify the computer has a tether adapter. Tap **CONNECT → USB tethering** and choose the phone USB interface. Disable sharing yourself afterwards.
 
 ### Start playing
 

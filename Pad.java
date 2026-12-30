@@ -80,14 +80,63 @@ public class Pad extends Activity {
     }
     void menu(){
         if(session!=null || net!=null){stop("CONNECT");return;}
-        new AlertDialog.Builder(this).setTitle("Connect controller")
-            .setItems(new String[]{"Bluetooth HID","Wi-Fi · DSU","USB tethering · DSU","L / R touch zones","Layout & sensitivity","Test controls offline"},
-                (dialog,i)->{if(i==0)bluetooth();
+        Dialog card=new Dialog(this,android.R.style.Theme_Material_Dialog_NoActionBar);
+        float dp=getResources().getDisplayMetrics().density;
+        LinearLayout column=new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        int gap=(int)(16*dp);
+        column.setPadding(gap,gap,gap,gap);
+        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Layout & sensitivity","Offline test"};
+        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Move, resize and tune","Try your controls"};
+        TextView heading=new TextView(this);
+        heading.setText("PULSEPAD    /    CONTROL CENTRE");
+        heading.setTextSize(14);heading.setTextColor(0xff75e4ff);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.setPadding(gap/2,0,0,gap/2);
+        column.addView(heading);
+        for(int row=0;row<3;row++){
+            LinearLayout band=new LinearLayout(this);
+            column.addView(band);
+            for(int col=0;col<2;col++){
+                final int i=row*2+col;
+                LinearLayout item=new LinearLayout(this);
+                item.setOrientation(LinearLayout.VERTICAL);
+                item.setPadding(gap,gap*3/4,gap,gap*3/4);
+                LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,-2,1);
+                params.setMargins(gap/4,gap/4,gap/4,gap/4);band.addView(item,params);
+                android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xff303c4e,0xff202936});
+                bg.setCornerRadius(15*dp);bg.setStroke(1,0xff465467);
+                item.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x604acfff),bg,null));
+                for(int line=0;line<2;line++){
+                    TextView t=new TextView(this);
+                    t.setText(line==0?options[i]:info[i]);
+                    t.setTextSize(line==0?16:12);
+                    t.setTextColor(line==0?Color.WHITE:0xffbdcadd);
+                    if(line==0)t.setTypeface(Typeface.DEFAULT_BOLD);
+                    item.addView(t);
+                }
+                item.setFocusable(true);
+                item.setOnClickListener(v->{
+                    card.dismiss();
+                    if(i==0)bluetooth();
                     else if(i==1)wifiMenu();
                     else if(i==2)addresses(LinkChoice.USB);
                     else if(i==3)pad.zoneMenu();
                     else if(i==4)pad.edit();
-                    else {pad.preview=true;label("TEST · EXIT");}}).show();
+                    else {pad.preview=true;label("TEST · EXIT");}
+                });
+            }
+        }
+        ScrollView scroller=new ScrollView(this);
+        scroller.addView(column);
+        card.setContentView(scroller);card.setCanceledOnTouchOutside(true);
+        android.graphics.drawable.GradientDrawable shell=new android.graphics.drawable.GradientDrawable();
+        shell.setColor(0xff101620);shell.setCornerRadius(22*dp);
+        card.getWindow().setBackgroundDrawable(shell);
+        card.show();
+        card.getWindow().setLayout(Math.min((int)(540*dp),(int)(pad.getWidth()*.92f)),WindowManager.LayoutParams.WRAP_CONTENT);
     }
     void wifiMenu(){
         new AlertDialog.Builder(this).setTitle("Wi-Fi connection")
@@ -251,8 +300,7 @@ public class Pad extends Activity {
     }
     class SurfacePad extends View {
         Paint brush=new Paint(3);
-        String[] titles={"×","○","□","△","L1","R1","SHARE","OPTIONS","L3","R3","HOME","L2","R2","L","R",""};
-        int[] colors={0xff80baff,0xffff818a,0xffff99d2,0xff61e6c4};
+        final Skin skin=new Skin(getAssets());
         SparseIntArray owners=new SparseIntArray();
         SharedPreferences prefs=getSharedPreferences("controls",MODE_PRIVATE);
         Layout layout=load();
@@ -368,10 +416,7 @@ public class Pad extends Activity {
             ox=(getWidth()-1000*scale)/2;oy=(getHeight()-480*scale)/2;
             c.translate(ox,oy);c.scale(scale,scale);
             byte[] s=state;
-            for(int side=0;side<2;side++)if(!editing && layout.zones[side]){
-                brush.setColor(side==0?0x112adcc4:0x114185ff);
-                c.drawRect(side==0?-ox/scale:500,-oy/scale,side==0?500:1000+ox/scale,480+oy/scale,brush);
-            }
+            skin.background(c,getWidth()/scale,getHeight()/scale,editing);
             for(int k=0;k<16;k++){
                 int i=k==0?13:k==1?14:k==15?15:k-2;
                 float a=layout.x[i],b=layout.y[i];
@@ -380,38 +425,15 @@ public class Pad extends Activity {
                 if(floating && down){a=anchorX[i-13];b=anchorY[i-13];}
                 c.save();
                 c.translate(a,b);c.scale(layout.size[i],layout.size[i]);
-                if(editing && layout.chosen(i)){
-                    brush.setColor(0xff64ffda);
-                    if(i<4||i>=13)c.drawCircle(0,0,i<4?41:87,brush);
-                    else c.drawRoundRect(-55,-33,55,33,21,21,brush);
-                }
-                brush.setColor(down?0xff356472:floating?0x60324d66:0xff1d2a3e);
-                if(i<4||i>=13)c.drawCircle(0,0,i<4?37:83,brush);
-                else c.drawRoundRect(-51,-29,51,29,19,19,brush);
-                if(i==15){
-                    for(int j=0;j<8;j+=2){
-                        c.save();c.rotate(j*45);
-                        title(c,"▲",0,-51,26,s[2]<8 && Math.min(Math.abs(s[2]-j),8-Math.abs(s[2]-j))<=1?0xff64ffda:0xffdae4fb);
-                        c.restore();
-                    }
-                }else{
-                    if(layout.stick(i)){
-                        int n=3+2*(i-13);
-                        c.translate(((s[n]&255)-128)*.32f,((s[n+1]&255)-128)*.32f);
-                        brush.setColor(floating&&!down?0x55394e69:0xff394e69);c.drawCircle(0,0,43,brush);
-                    }
-                    if(i==11||i==12){
-                        brush.setColor(0xff65ebd2);c.drawRect(-43,20,-43+86*(s[i-4]&255)/255f,23,brush);
-                    }
-                    title(c,titles[i],0,0,i<4?42:i==6||i==7?15:21,i<4?colors[i]:0xffe2edff);
-                    if(floating&&!down)title(c,"FLOAT",0,25,10,0xff65ebd2);
-                }
+                skin.control(c,i,down,floating,editing && layout.chosen(i),s);
+                if(floating&&!down)title(c,i==13?"L · FLOAT":"R · FLOAT",0,0,13,0xff82efff);
                 c.restore();
             }
-            brush.setColor(0xff122033);c.drawRoundRect(376,6,624,94,24,24,brush);
-            title(c,editing?(group?"GROUP · "+Integer.bitCount(layout.selected):"EDIT LAYOUT"):"P U L S E P A D",500,33,16,0xffeef4ff);
+            brush.setColor(0xff090d14);c.drawRoundRect(383,10,617,92,23,23,brush);
+            title(c,editing?(group?"GROUP · "+Integer.bitCount(layout.selected):"EDIT LAYOUT"):"P U L S E P A D",500,35,14,0xffffffff);
             boolean invalid=editing&&!layout.valid();
-            title(c,(editing?(invalid?"OVERLAP":"EDIT MENU"):status)+"  ▾",500,67,18,invalid?0xffff818a:0xff65ebd2);
+            String value=editing?(invalid?"OVERLAP":"EDIT MENU"):status;
+            title(c,value+("CONNECT".equals(value)?"   +":"  ▾"),500,65,17,invalid?0xffff818a:0xff67eaff);
         }
         void reset(){owners.clear();update(new Report());invalidate();}
         public boolean onTouchEvent(MotionEvent e){
