@@ -6,6 +6,8 @@ const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
 const release=repo+'/releases/tag/v0.11.0-alpha'
 const apk=repo+'/releases/download/v0.11.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
+const setupCmd='curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-pcsx2.py -o /tmp/omnipad-pcsx2.py && python3 /tmp/omnipad-pcsx2.py'
+const scriptUrl=home+'omnipad-pcsx2.py'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
 const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
 const app={
@@ -19,7 +21,7 @@ const app={
  featureList:['Single DualShock 4 / PlayStation Bluetooth HID layout','In-app DS4 bindings & SDL/PCSX2 mapping export','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks and custom layouts']
 }
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select your computer. OmniPad uses one controller layout: DualShock 4 / PlayStation (no keyboard mode).','When DS4 ONLINE appears, select the gamepad in your game or emulator. For PCSX2, open Connect → DS4 bindings or DS4 SDL / PCSX2 map to copy the DualShock 4 bindings.','SELECT and START are visible by default. Android BluetoothHidDevice cannot advertise Sony’s VID/PID (054C:09CC), so add your phone’s 32-char SDL GUID with our DS4 line to game_controller_db.txt once for PCSX2 Automatic Mapping.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select your computer. OmniPad uses one controller layout: DualShock 4 / PlayStation (no keyboard mode).','When DS4 ONLINE appears, run the one-line PCSX2 auto-map helper below once on your Mac (or copy the bindings from DS4 bindings in the app), then click Automatic Mapping in PCSX2.','SELECT and START are visible by default. Android BluetoothHidDevice cannot advertise Sony’s VID/PID (054C:09CC), so the hosted script registers your phone’s DualShock 4 mapping in PCSX2’s game_controller_db.txt once.'],
  ['Wi-Fi','Shared Wi-Fi','DSU · UDP 26760','Connect the phone and computer to the same trusted Wi-Fi network.','Tap Connect → Wi-Fi & hotspot → Same Wi-Fi. Select the phone’s Wi-Fi address and tap Start.','Enter the displayed phone IP in your DSU client or receiver. Wait for DSU ONLINE.','Use a private network. Guest networks may block local traffic. DSU is unencrypted and the first subscriber can read your inputs.'],
  ['Hotspot','Phone hotspot','DSU · UDP 26760','Enable a password-protected Android hotspot and join it from your computer.','Tap Connect → Wi-Fi & hotspot → Phone hotspot. Select the gateway address or enter it manually.','Tap Start and use the displayed address in the DSU client or receiver.','No router needed. Other computer traffic may use your mobile data. Some phones limit hotspot connections to local services.'],
  ['USB','USB tethering','DSU · UDP 26760','Plug in a data cable and enable USB tethering on Android. Check that your computer sees a network adapter.','Tap Connect → USB tethering. Choose the phone’s tether interface and tap Start.','Connect your DSU client or receiver to the displayed phone address.','The cable carries network data. This mode requires compatible tethering support, which may be unavailable on macOS. Disable sharing when finished.']
@@ -41,7 +43,11 @@ function Icon({name}){
 function Brand(){return <a className="brand" href="#top"><img src="OMNI_LOGO_URI" width="39" height="39" alt=""/>OmniPad</a>}
 export default function Site(){
  const [mode,select]=useState(0)
+ const [copied,setCopied]=useState(false)
  const [,title,protocol,...steps]=modes[mode]
+ function copyCmd(){
+  navigator.clipboard?.writeText(setupCmd).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1800)}).catch(()=>{})
+ }
  return <>
  <Head>
  <title>{pageTitle}</title>
@@ -96,6 +102,11 @@ export default function Site(){
  <noscript><p>For all four connection methods, see the <a href={repo+'#wi-fi-and-wired-setup'}>setup instructions on GitHub</a>.</p></noscript>
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
+ <div className="cmdbox">
+  <div><small>ONE-LINE PCSX2 AUTO-MAP HELPER (MACOS / LINUX)</small><a href={scriptUrl}>View omnipad-pcsx2.py <Icon name="arrow"/></a></div>
+  <div className="cmdrow"><code>{setupCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
+  <p>Auto-detects your paired OmniPad DualShock 4 GUID via local SDL when available, backs up <code>game_controller_db.txt</code>, and installs the exact DualShock 4 mapping so PCSX2 Automatic Mapping works.</p>
+ </div>
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>

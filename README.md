@@ -37,11 +37,11 @@ Open **Connect → Bluetooth HID** and choose your paired computer. There is onl
 
 *(Button `b13` touchpad click is declared in the 14-button DS4 descriptor and held at 0, followed by the 6-bit vendor counter field to match the 9-byte DualShock 4 Report ID 1 format.)*
 
-**Why PCSX2 may show *"No generic bindings were generated for device 'SDL-0'"*:** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`), so SDL treats the phone as a generic joystick until its 32-character SDL GUID is registered once in `game_controller_db.txt`. Open **Connect → DS4 bindings** or **DS4 SDL / PCSX2 map** in the app, or run:
+**One-line PCSX2 auto-map helper (no repo clone needed):** Android's `BluetoothHidDevice` API does not let apps advertise Sony's Vendor ID / Product ID (`054C:09CC`), so SDL treats the phone as a generic joystick until its 32-character SDL GUID is registered once in `game_controller_db.txt`. Pull and run the hosted DualShock 4 setup script directly from the website:
 
-    python3 sdl_mapping.py YOUR_GUID --platform "Mac OS X" --install-db "$HOME/Library/Application Support/PCSX2/game_controller_db.txt"
+    curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-pcsx2.py -o /tmp/omnipad-pcsx2.py && python3 /tmp/omnipad-pcsx2.py
 
-After adding that one line, clicking **Automatic Mapping** in PCSX2 maps all DualShock 4 controls automatically. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
+It attempts to auto-detect OmniPad's SDL GUID from PCSX2's bundled SDL library (or prompts for the 32-hex GUID if not detected), saves a `.bak` backup of `game_controller_db.txt`, and writes the exact DualShock 4 mapping line. Restart PCSX2 and click **Automatic Mapping**. You can also pass `YOUR_GUID`, `--list`, or `--dry-run`, or use **Connect → DS4 bindings** / `sdl_mapping.py` offline. If the computer still sees an older Bluetooth descriptor after updating, remove the pairing on both devices and pair again.
 
 ## Controller design
 

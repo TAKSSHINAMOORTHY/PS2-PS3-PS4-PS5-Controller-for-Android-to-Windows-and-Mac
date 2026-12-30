@@ -39,3 +39,29 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(lines) == 1 and 'OmniPad DS4 Updated' in lines[0]
 print('DualShock 4 SDL mapping and PCSX2 binding tests passed')
 PY
+python3 - <<'PY'
+import importlib.util, pathlib, tempfile
+spec = importlib.util.spec_from_file_location('omnipad_pcsx2', 'omnipad-pcsx2.py')
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+guid = '050000004c050000cc09000000010000'
+line = mod.build_mapping(guid, platform='Mac OS X')
+for token in ('x:b0,', 'a:b1,', 'b:b2,', 'y:b3,', 'back:b8,', 'start:b9,', 'guide:b12,',
+              'leftx:a0,', 'lefty:a1,', 'rightx:a2,', 'righty:a5,', 'lefttrigger:a3,', 'righttrigger:a4,',
+              'dpup:h0.1,', 'platform:Mac OS X,'):
+    assert token in line, f'Missing {token} in {line}'
+with tempfile.TemporaryDirectory() as tmp:
+    db = pathlib.Path(tmp) / 'game_controller_db.txt'
+    db.write_text('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,Other Pad,a:b0,\n', encoding='utf-8')
+    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X']) == 0
+    backup = pathlib.Path(str(db) + '.bak')
+    assert backup.exists() and 'Other Pad' in backup.read_text(encoding='utf-8')
+    text = db.read_text(encoding='utf-8')
+    assert 'Other Pad' in text and 'OmniPad DS4' in text
+    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X', '--dry-run']) == 0
+    # Re-running updates in place without duplicating GUID rows.
+    assert mod.main([guid, '--db', str(db), '--platform', 'Mac OS X', '--name', 'OmniPad DS4 v2']) == 0
+    rows = [r for r in db.read_text(encoding='utf-8').splitlines() if r.startswith(guid)]
+    assert len(rows) == 1 and 'OmniPad DS4 v2' in rows[0]
+print('omnipad-pcsx2.py web installer script tests passed')
+PY
