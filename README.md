@@ -1,14 +1,14 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-# OmniPad 0.9.0 alpha
+# OmniPad 0.10.0 alpha
 
 ![OmniPad controller design preview](controller.jpg)
 
 Previously named PulsePad. Install OmniPad over the existing app to keep saved layouts. The Android application ID remains unchanged.
 
-Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. Gamepad modes send controller reports. The optional PCSX2 Keys mode sends keyboard presses to the focused app. No accessibility access is required.
+Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. Gamepad modes send real controller HID reports (with SELECT and START visible by default). The optional Keyboard fallback mode is strictly opt-in. No accessibility access is required.
 
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.9.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.9.0-alpha)
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.10.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.10.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -25,9 +25,14 @@ Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulat
 
 Open **Connect → Bluetooth HID** and pick a mode before selecting the paired computer. No PCSX2 profile or controller database is installed by the app.
 
-- **Gamepad** preserves the original reports (BT ONLINE).
-- **PlayStation layout** sends a generic gamepad with Square, Cross, Circle and Triangle in that order, two analog sticks, a hat and analog triggers (PS ONLINE). It does not identify as a Sony device. SDL automatic mapping depends on the receiving host.
-- **PCSX2 Keys** uses the keyboard bindings below (KEYS ONLINE). Focus the game first. Input goes to whichever app is focused. Disconnect before switching windows. This mode supports six simultaneous keys, digital stick directions including diagonals and digital triggers. Home is unbound. No Automatic Mapping step is needed if the bindings match.
+- **Gamepad · standard HID** sends 11 buttons (`b0`–`b10`, including SELECT `b6` and START `b7`), Hat 0, and monotonic USB HID axes `X(a0), Y(a1), Z/L2(a2), Rx(a3), Ry(a4), Rz/R2(a5)` (`BT ONLINE`).
+- **PlayStation layout · analog** sends a generic gamepad with Square (`b0`), Cross (`b1`), Circle (`b2`), Triangle (`b3`), L1/R1 (`b4`/`b5`), L2/R2 (`b6`/`b7` + analog `Rx`/`Ry`), SELECT (`b8`), START (`b9`), L3/R3/HOME (`b10`/`b11`/`b12`), two analog sticks (`X/Y`, `Z/Rz`), and a hat (`PS ONLINE`). It does not identify as a Sony device.
+- **Keyboard fallback · digital** (opt-in only, not for automatic gamepad mapping) uses the keyboard bindings below (`KEYS ONLINE`). Focus the game first. Input goes to whichever app is focused. Disconnect before switching windows. This mode supports six simultaneous keys, digital stick directions including diagonals and digital triggers. Home is unbound.
+
+**Why PCSX2 may show *"No generic bindings were generated for device 'SDL-0'"*:** Android's `BluetoothHidDevice` API does not let apps advertise a Sony or Microsoft VID/PID, so SDL treats the phone as a generic joystick until its 32-character SDL GUID is registered in `game_controller_db.txt` (or mapped once manually). Open **Connect → Controller bindings** or **SDL / PCSX2 map** in the app to copy real-controller `[Pad1]` bindings (`SDL-0/...`, never keyboard keys) or a `game_controller_db.txt` line, or run:
+
+    python3 sdl_mapping.py YOUR_GUID --layout gamepad --platform "Mac OS X" --install-db "$HOME/Library/Application Support/PCSX2/game_controller_db.txt"
+    python3 sdl_mapping.py YOUR_GUID --layout ps --platform "Mac OS X" --pcsx2-pad
 
 | Phone | Keyboard |
 |---|---|
@@ -152,30 +157,31 @@ When the activity pauses, OmniPad clears touch state, attempts a neutral report,
 
 ## Controls and protocol
 
-- Cross, Circle, Square, Triangle, L1, R1, Select, Start, L3, R3 and Home occupy button bits 0 through 10. Home is a gamepad button.
+- Cross, Circle, Square, Triangle, L1, R1, SELECT, START, L3, R3 and HOME occupy button bits 0 through 10 (`b0`–`b10`) in Standard HID mode, with 5 constant padding bits. Both SELECT and START are visible by default.
 - The D-pad uses eight directions and a neutral hat value of 8. Both sticks have radial dead zones of 8% and centre at 128.
 - Tap L2/R2 for full travel. Slide downward to progressively reduce pressure. Each finger owns one control until lifted.
 - Local touch haptics follow system preferences. Game rumble, mechanical resistance, motion and touchpad gestures are absent.
-- In original Gamepad mode, report ID 1 carries two button bytes, one hat byte, then X, Y, Rx, Ry, Z and Rz. Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
+- In Standard HID Gamepad mode, report ID 1 carries 11 buttons + 5 padding bits, one hat byte (with physical range reset after the hat switch), then monotonic axes `X (LX), Y (LY), Z (L2), Rx (RX), Ry (RY), Rz (R2)` (`a0`–`a5`). Changed reports are sent immediately without a polling timer. Actual delay depends on the touchscreen, radio, OS and emulator.
 
 ## Source guide
 
 | File | Purpose |
 |---|---|
-| Pad.java | Android UI, connection selection, touch ownership and Bluetooth lifecycle |
+| Pad.java | Android UI, connection selection, bindings/SDL dialogs, touch ownership and Bluetooth lifecycle |
+| Bindings.java and BindingsTest.java | Canonical 16-control real-gamepad binding table (`GAMEPAD` and `PS`), SDL/PCSX2 export |
 | LinkChoice.java and LinkChoiceTest.java | Network interface ordering and private IPv4 validation |
 | Layout.java and LayoutTest.java | Touch routing, sensitivity, group movement, bounds and collision tests |
-| sdl_mapping.py | Optional joystick-to-gamepad mapping generator for SDL ports |
-| BluetoothLayout.java | Phone-side Bluetooth layouts and keyboard conversion |
-| Report.java | HID descriptor and input encoding |
+| sdl_mapping.py | Optional SDL `game_controller_db.txt` and PCSX2 `[Pad1]` binding generator (`gamepad` and `ps`) |
+| BluetoothLayout.java | Phone-side Bluetooth layouts (`GAMEPAD`, `PS`, opt-in `KEYS`) |
+| Report.java | Monotonic HID descriptor (11 buttons + hat + 6 axes) and input encoding |
 | Dsu.java | [DSU protocol](https://v1993.github.io/cemuhook-protocol/) v1001 server, checksums, subscription and state encoding |
 | receiver.py and mac.c | Optional host translation and experimental macOS backend |
-| ReportTest.java, DsuTest.java and test.sh | Input tests and Java-to-Python protocol checks |
+| ReportTest.java, DsuTest.java and test.sh | Descriptor/binding/input tests and Java-to-Python protocol checks |
 | AndroidManifest.xml, build.sh and publish.sh | Permissions, packaging, signing and prerelease tooling |
 
 ## Build and validation
 
-Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, rejected bad checksums and all 2,048 digital button combinations across varied hats and triggers. They do not verify live network transport, drivers or emulator recognition.
+Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, HID descriptor bit length and monotonic axis order, SELECT/START default visibility, all 16 real-controller bindings across Standard HID and PlayStation layouts, 18,432 Bluetooth layout combinations, rejected bad checksums, `sdl_mapping.py` / `game_controller_db.txt` generation, and all 2,048 DSU round trips. They do not verify live network transport, drivers or emulator recognition.
 
 Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs OmniPad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
 

@@ -8,7 +8,7 @@ class Layout {
     final float[] size=new float[16], gain=new float[16];
     final boolean[] zones=new boolean[2];
     int selected;
-    boolean start,select;
+    boolean start=true,select=true;
     boolean visible(int i){return i==6?select:i==7?start:true;}
     Layout(){ Arrays.fill(size,1); Arrays.fill(gain,1); }
     boolean chosen(int i){return (selected&(1<<i))!=0;}

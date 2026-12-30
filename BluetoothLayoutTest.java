@@ -39,7 +39,7 @@ public class BluetoothLayoutTest {
         for(int k=0;k<2048;k++)for(int h=0;h<=8;h++){
             r.keys=k;r.hat=h;
             byte[] data=r.bytes(),ps=BluetoothLayout.PS.encode(data);
-            assert Arrays.equals(data,BluetoothLayout.GAMEPAD.encode(data));
+            assert Arrays.equals(Report.hidBytes(data),BluetoothLayout.GAMEPAD.encode(data));
             assert (ps[4]&15)==h;
             int packed=((ps[4]&255)>>4)|((ps[5]&255)<<4)|((ps[6]&255)<<12);
             int expect=192;

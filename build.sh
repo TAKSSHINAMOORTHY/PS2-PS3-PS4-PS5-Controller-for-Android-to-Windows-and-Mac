@@ -8,7 +8,7 @@ classes=$(mktemp -d build/classes.XXXXXX)
 mkdir -p build/render
 javac --release 8 -d build/render Render.java Layout.java Report.java
 java -Djava.awt.headless=true -cp build/render dev.tak.pulsepad.Render
-javac --release 8 -cp "$jar" -d "$classes" Pad.java BluetoothLayout.java Skin.java LinkChoice.java Layout.java Report.java Dsu.java
+javac --release 8 -cp "$jar" -d "$classes" Pad.java BluetoothLayout.java Bindings.java Skin.java LinkChoice.java Layout.java Report.java Dsu.java
 d8 --min-api 28 --lib "$jar" --output build "$classes"/dev/tak/pulsepad/*.class
 mkdir -p build/res/{drawable,mipmap-anydpi-v26,values}
 cp omni_mark.xml build/res/drawable/

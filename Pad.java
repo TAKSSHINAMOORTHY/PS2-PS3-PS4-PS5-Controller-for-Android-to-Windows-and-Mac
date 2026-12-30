@@ -7,6 +7,8 @@ import android.graphics.*;
 import android.os.*;
 import android.view.*;
 import android.widget.*;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.SharedPreferences;
 import java.util.*;
 import java.net.*;
@@ -72,7 +74,7 @@ public class Pad extends Activity {
         }
         try{s.hid.disconnect(s.target);}catch(RuntimeException ignored){}
         try{s.hid.unregisterApp();}catch(RuntimeException ignored){}
-        adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE,s.hid);
+        if(adapter!=null)adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE,s.hid);
     }
     public void onRequestPermissionsResult(int code,String[] p,int[] result){
         if(result.length==0 || result[0]!=0){label("BT DENIED");return;}
@@ -86,8 +88,8 @@ public class Pad extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         int gap=(int)(16*dp);
         column.setPadding(gap,gap,gap,gap);
-        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Move buttons","Sensitivity","Create button",connected?"Disconnect":"Offline test"};
-        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Drag and resize","Choose a control","Start or Select",connected?"End session":"Try your controls"};
+        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Move buttons","Sensitivity","Create button","Controller bindings","SDL / PCSX2 map",connected?"Disconnect":"Offline test"};
+        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Drag and resize","Choose a control","Toggle Start / Select","HID, SELECT & START","Copy real-pad mapping",connected?"End session":"Try your controls"};
         TextView heading=new TextView(this);
         android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
         logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
@@ -102,7 +104,7 @@ public class Pad extends Activity {
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
         column.addView(heading);
-        for(int row=0;row<4;row++){
+        for(int row=0;row<5;row++){
             LinearLayout band=new LinearLayout(this);
             column.addView(band);
             for(int col=0;col<2;col++){
@@ -136,6 +138,8 @@ public class Pad extends Activity {
                     else if(i==4)pad.edit();
                     else if(i==5)pad.pickControl();
                     else if(i==6)pad.createButton();
+                    else if(i==7)bindingsDialog();
+                    else if(i==8)sdlMapDialog();
                     else if(connected)stop("CONNECT");
                     else {pad.preview=true;label("TEST · EXIT");}
                 });
@@ -149,6 +153,73 @@ public class Pad extends Activity {
         card.getWindow().setBackgroundDrawable(shell);
         card.show();
         card.getWindow().setLayout(Math.min((int)(540*dp),(int)(pad.getWidth()*.92f)),WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+    void copyText(String label,String value){
+        ClipboardManager cb=getSystemService(ClipboardManager.class);
+        if(cb!=null){
+            cb.setPrimaryClip(ClipData.newPlainText(label,value));
+            pad.tip("Copied "+label);
+        }
+    }
+    void bindingsDialog(){
+        new AlertDialog.Builder(this).setTitle("Controller bindings (real gamepad)")
+            .setMessage(Bindings.summary())
+            .setPositiveButton("Copy PCSX2 [Pad1]",(d,w)->copyText("PCSX2 [Pad1] bindings",Bindings.pcsx2PadBlock()))
+            .setNeutralButton("SDL mapping",(d,w)->sdlMapDialog())
+            .setNegativeButton("Close",null).show();
+    }
+    void sdlMapDialog(){
+        float dp=getResources().getDisplayMetrics().density;
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int m=(int)(16*dp);
+        box.setPadding(m,m/2,m,m/2);
+        TextView note=new TextView(this);
+        note.setText("Enter your phone's 32-char SDL joystick GUID to build a game_controller_db.txt line (real gamepad bindings, never keyboard).");
+        box.addView(note);
+        EditText field=new EditText(this);
+        field.setSingleLine();
+        field.setHint("32-hex SDL joystick GUID");
+        box.addView(field);
+        String[] layouts={"Standard HID","PlayStation layout"};
+        RadioGroup layoutGroup=new RadioGroup(this);
+        layoutGroup.setOrientation(LinearLayout.HORIZONTAL);
+        for(int i=0;i<layouts.length;i++){
+            RadioButton rb=new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setText(layouts[i]);
+            layoutGroup.addView(rb);
+            if(i==0)rb.setChecked(true);
+        }
+        box.addView(layoutGroup);
+        String[] platforms={"Mac OS X","Windows","Linux"};
+        RadioGroup group=new RadioGroup(this);
+        group.setOrientation(LinearLayout.HORIZONTAL);
+        for(int i=0;i<platforms.length;i++){
+            RadioButton rb=new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setText(platforms[i]);
+            group.addView(rb);
+            if(i==0)rb.setChecked(true);
+        }
+        box.addView(group);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(box);
+        new AlertDialog.Builder(this).setTitle("SDL / PCSX2 game_controller_db line")
+            .setView(scroll)
+            .setPositiveButton("Copy line",(d,w)->{
+                int pid=group.getCheckedRadioButtonId();
+                String platform=platforms[0];
+                for(int i=0;i<group.getChildCount();i++){
+                    if(group.getChildAt(i).getId()==pid){platform=platforms[i];break;}
+                }
+                boolean psLayout=layoutGroup.getChildCount()>1 && layoutGroup.getCheckedRadioButtonId()==layoutGroup.getChildAt(1).getId();
+                String line=Bindings.sdlMapping(field.getText().toString(),platform,psLayout);
+                if(line==null){pad.tip("Enter a 32-character hex SDL GUID from your host.");return;}
+                copyText("SDL mapping",line);
+            })
+            .setNeutralButton("PCSX2 [Pad1]",(d,w)->copyText("PCSX2 [Pad1] bindings",Bindings.pcsx2PadBlock()))
+            .setNegativeButton("Cancel",null).show();
     }
     void wifiMenu(){
         new AlertDialog.Builder(this).setTitle("Wi-Fi connection")
@@ -343,8 +414,9 @@ public class Pad extends Activity {
                 l.gain[i]=prefs.getFloat("gain"+i,1);
             }
             for(int i=0;i<2;i++)l.zones[i]=prefs.getBoolean("zone"+i,false);
-            l.start=prefs.getBoolean("start",false);
-            l.select=prefs.getBoolean("select",false);
+            boolean defaultsV10=prefs.getBoolean("defaults_v10",false);
+            l.start=defaultsV10?prefs.getBoolean("start",true):true;
+            l.select=defaultsV10?prefs.getBoolean("select",true):true;
             return l.valid()?l:new Layout();
         }
         void save(){
@@ -354,7 +426,8 @@ public class Pad extends Activity {
                     .putFloat("size"+i,layout.size[i]).putFloat("gain"+i,layout.gain[i]);
             }
             for(int i=0;i<2;i++)e.putBoolean("zone"+i,layout.zones[i]);
-            e.putBoolean("start",layout.start).putBoolean("select",layout.select).apply();
+            e.putBoolean("start",layout.start).putBoolean("select",layout.select)
+                .putBoolean("defaults_v10",true).apply();
         }
         void zoneMenu(){
             boolean[] zones=layout.zones.clone();

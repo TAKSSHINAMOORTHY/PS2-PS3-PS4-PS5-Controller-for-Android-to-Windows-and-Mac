@@ -2,7 +2,7 @@ package dev.tak.pulsepad;
 
 /** Translate the internal report only at the Bluetooth boundary. */
 enum BluetoothLayout {
-    GAMEPAD("Gamepad · original", Report.HID),
+    GAMEPAD("Gamepad · standard HID", Report.HID),
     PS("PlayStation layout · analog",
        "05010905a1018501" +
        // X/Y left, Z/Rz right. Reset the physical range before the hat.
@@ -11,7 +11,7 @@ enum BluetoothLayout {
        // 13 buttons, then seven padding bits.
        "05091901290d15002501350045017501950d810295078103" +
        "050109330934150026ff00350046ff00750895028102c0"),
-    KEYS("PCSX2 Keys · digital",
+    KEYS("Keyboard fallback · digital",
        "05010906a1018501050719e029e715002501750195088102" +
        "7508950181031900296515002565750895068100c0");
 
@@ -30,7 +30,7 @@ enum BluetoothLayout {
     static final int[] KEYS_BY_BUTTON={14,15,13,12,20,8,42,40,31,33};
     static final int[] DIRECTIONS={1,3,2,6,4,12,8,9,0};
     byte[] encode(byte[] s){
-        if(this==GAMEPAD)return s;
+        if(this==GAMEPAD)return Report.hidBytes(s);
         int keys=(s[0]&255)|((s[1]&255)<<8);
         if(this==PS){
             int bits=0;
