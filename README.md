@@ -1,6 +1,6 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-# OmniPad 0.7.0 alpha
+# OmniPad 0.8.0 alpha
 
 ![OmniPad controller design preview](controller.jpg)
 
@@ -8,7 +8,7 @@ Previously named PulsePad. Install OmniPad over the existing app to keep saved l
 
 Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. OmniPad never types keystrokes or asks for accessibility access.
 
-[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.7.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.7.0-alpha)
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.8.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.8.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -19,22 +19,27 @@ Use an Android phone as a customizable multitouch joystick for native games, PC 
 
 Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulators is unverified. A DSU client that accepts only motion data cannot use the buttons. For other games, the optional receiver translates the same packets into a virtual gamepad. The Windows backend targets Xbox 360 input. The Mac backend is experimental and failed to create a virtual device in development.
 
+## Testing on PCSX2
+Connect over Bluetooth HID. In PCSX2 Settings → Controllers, load the included OmniPad.ini input profile for the first SDL gamepad, or select Automatic Mapping for Controller Port 1 and pick your device. The game launcher may reset these bindings on startup. Check the device list if it does not respond. Wi-Fi, hotspot and USB tethering require a separate compatible DSU client or receiver.
+
 ## Controller design
 
-The controller features a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Layout & sensitivity, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
+The controller features a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Move buttons, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
 
 Render.java generates shaded surfaces at build time from height fields, surface normals and directional light. Skin.java composites the resulting bitmaps with Android hardware acceleration. The preview above is a design render, not a device screenshot.
 
 ## Make the phone fit your hands
 
-Tap **CONNECT** before starting a session. If connected, tap the top status to disconnect first. Settings stay on the phone.
+Tap **CONNECT** before starting a session. If connected, tap the top status to edit controls or choose Disconnect. Settings stay on the phone.
 
 | Menu | How to use it |
 |---|---|
 | Floating sticks | Enable either half independently. Touch empty space to create a neutral stick at your fingertip, drag to steer and release to centre. Disabled halves keep fixed sticks. |
-| Layout & sensitivity | Drag any button, stick or D-pad. Tap the top-centre edit menu to tune the selection. |
+| Move buttons | Drag any button, stick or D-pad. Tap the top-centre edit menu to tune the selection. |
 | Select a group | Tap each control you want in the group. Drag any selected control to move them together. Use Clear selection to start over. |
 | Size & sensitivity | Apply a size from 50–175% or a response setting from 50–200% to the selected controls. Apply previews the changes. Choose Save layout to persist them. |
+| Sensitivity | Choose one control and adjust its size and response. |
+| Create button | Enable Start or Select, drag into position, then use Edit menu → Save layout. |
 | Offline test | Try combinations without pairing or sending input. Tap TEST · EXIT to leave. |
 
 The editor reserves the top-centre menu. If OVERLAP appears, move controls apart or reduce their size before saving. Discard changes restores the last save. Restore default layout resets positions, sensitivity and sizes, then Save layout confirms the reset.
@@ -56,7 +61,7 @@ For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use
 - Move around the eight-way directional pad for diagonals. L3 and R3 have dedicated buttons so clicking does not disturb the sticks.
 - Tap L2 or R2 for full pressure, then slide down for finer control. A bar shows the current value.
 - The phone gives local touch feedback when allowed by Android. There is no game-driven vibration, adaptive resistance, motion sensing or touchpad simulation.
-- Tap the top-centre status to stop. Locking the screen or leaving the app also ends the session. There is no automatic startup.
+- Choose Disconnect from the top-centre menu. Locking the screen or leaving the app also ends the session. There is no automatic startup.
 
 ## Compatibility
 
@@ -70,7 +75,7 @@ Use a data-capable USB cable. Wired mode uses networking over USB, not a native 
 2. Open OmniPad and tap CONNECT → Bluetooth HID. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
 3. Wait for BT ONLINE before pressing controls. If setup takes over 15 seconds, the app releases the profile. Check Bluetooth and retry. A paired phone alone does not establish a gamepad link.
 4. On Windows open joy.cpl and inspect Properties. On Mac check System Settings → Game Controllers if available, then test the emulator's input panel. In RPCS3 try Pads → Player 1 → SDL. In shadPS4 check the controller list. Select the phone or generic gamepad if detected. Assign gamepad controls if necessary. Avoid keyboard handlers.
-5. Tap the connection status to disconnect. Switching apps or locking stops the session. Returning requires a fresh selection.
+5. Choose Disconnect from the connection menu. Switching apps or locking stops the session. Returning requires a fresh selection.
 
 ## Wi-Fi and wired setup
 
@@ -93,7 +98,7 @@ Enable Android USB tethering with a data cable. Verify the computer has a tether
 ### Start playing
 
 1. Tap **Start**. In the emulator add the phone IP and UDP port **26760** as a DSU source, or run the optional receiver below. Only one active subscriber is supported.
-2. Wait for **DSU ONLINE**. If the phone keeps showing its IP, check the selected address and network isolation. When changing networks, tap the status to stop, then start again with the new address.
+2. Wait for **DSU ONLINE**. If the phone keeps showing its IP, check the selected address and network isolation. When changing networks, choose Disconnect, then start again with the new address.
 
 **Privacy** — DSU is unencrypted and unauthenticated. The first subscribing private address can receive your gamepad inputs. Use a private link only. Never expose port 26760 to the internet. The app binds to the selected phone address. The subscription expires after five seconds without renewal.
 
@@ -108,7 +113,7 @@ Use Python 3 and [vgamepad](https://pypi.org/project/vgamepad/). Review its virt
     py -m pip install vgamepad
     py receiver.py 192.168.1.25
 
-Check joy.cpl for the virtual Xbox controller, then select it in the emulator. Cross/Circle/Square/Triangle correspond to A/B/X/Y. Share and Options map to Back and Start.
+Check joy.cpl for the virtual Xbox controller, then select it in the emulator. Cross/Circle/Square/Triangle correspond to A/B/X/Y. Optional Select and Start map to Back and Start.
 
 ### macOS
 
@@ -125,11 +130,11 @@ Launch is idle. OmniPad never turns Bluetooth on or off, changes the phone name,
 
 Android temporarily disables its HID Host service during HID Device registration, including setup. Bluetooth input accessories connected to the phone can be interrupted and may need reconnection afterwards. See [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)).
 
-When the activity pauses or loses focus, OmniPad clears touch state, attempts a neutral report, disconnects the gamepad profile and unregisters. Interrupted links may prevent delivery of the last report. Android controls final cleanup if the process dies.
+When the activity pauses, OmniPad clears touch state, attempts a neutral report, disconnects the gamepad profile and unregisters. Interrupted links may prevent delivery of the last report. Android controls final cleanup if the process dies.
 
 ## Controls and protocol
 
-- Cross, Circle, Square, Triangle, L1, R1, Share, Options, L3, R3 and Home occupy button bits 0 through 10. Home is a gamepad button.
+- Cross, Circle, Square, Triangle, L1, R1, Select, Start, L3, R3 and Home occupy button bits 0 through 10. Home is a gamepad button.
 - The D-pad uses eight directions and a neutral hat value of 8. Both sticks have radial dead zones of 8% and centre at 128.
 - Tap L2/R2 for full travel. Slide downward to progressively reduce pressure. Each finger owns one control until lifted.
 - Local touch haptics follow system preferences. Game rumble, mechanical resistance, motion and touchpad gestures are absent.

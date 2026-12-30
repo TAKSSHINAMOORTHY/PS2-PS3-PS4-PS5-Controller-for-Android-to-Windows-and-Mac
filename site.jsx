@@ -3,8 +3,8 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.7.0-alpha'
-const apk=repo+'/releases/download/v0.7.0-alpha/OmniPad.apk'
+const release=repo+'/releases/tag/v0.8.0-alpha'
+const apk=repo+'/releases/download/v0.8.0-alpha/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS4-Controller/'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
 const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
@@ -13,7 +13,7 @@ const app={
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
  author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
  operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.7.0-alpha',downloadUrl:apk,installUrl:release,
+ softwareVersion:'0.8.0-alpha',downloadUrl:apk,installUrl:release,
  image:home+'controller.jpg',isAccessibleForFree:true,
  offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
  featureList:['Bluetooth HID gamepad','DSU over Wi-Fi, hotspot or USB tethering','Adjustable analog sticks','Custom button layouts']
@@ -67,7 +67,7 @@ export default function Site(){
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.7.0 ALPHA</a>
+ <a className="version" href={release}><b/> V0.8.0 ALPHA</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
  <p>Use your phone as a Bluetooth gamepad for Mac and Windows. Play games and emulators with your own button layout.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>

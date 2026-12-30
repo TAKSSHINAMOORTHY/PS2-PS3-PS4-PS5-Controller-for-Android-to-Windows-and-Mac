@@ -41,7 +41,7 @@ public class Pad extends Activity {
     public void onWindowFocusChanged(boolean focus){
         super.onWindowFocusChanged(focus);
         if(focus)getWindow().getDecorView().setSystemUiVisibility(5894);
-        else if(session!=null || net!=null)stop("CONNECT");
+        else pad.reset();
     }
     void label(String value){status=value;pad.invalidate();}
     void update(Report r){
@@ -79,15 +79,15 @@ public class Pad extends Activity {
         if(resumed)bluetooth();else permissionGranted=true;
     }
     void menu(){
-        if(session!=null || net!=null){stop("CONNECT");return;}
+        boolean connected=session!=null || net!=null;
         Dialog card=new Dialog(this,android.R.style.Theme_Material_Dialog_NoActionBar);
         float dp=getResources().getDisplayMetrics().density;
         LinearLayout column=new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         int gap=(int)(16*dp);
         column.setPadding(gap,gap,gap,gap);
-        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Layout & sensitivity","Offline test"};
-        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Move, resize and tune","Try your controls"};
+        String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Move buttons","Sensitivity","Create button",connected?"Disconnect":"Offline test"};
+        String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Drag and resize","Choose a control","Start or Select",connected?"End session":"Try your controls"};
         TextView heading=new TextView(this);
         android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
         logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
@@ -99,7 +99,7 @@ public class Pad extends Activity {
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
         column.addView(heading);
-        for(int row=0;row<3;row++){
+        for(int row=0;row<4;row++){
             LinearLayout band=new LinearLayout(this);
             column.addView(band);
             for(int col=0;col<2;col++){
@@ -125,11 +125,15 @@ public class Pad extends Activity {
                 item.setFocusable(true);
                 item.setOnClickListener(v->{
                     card.dismiss();
+                    if(i<3 && connected)stop("CONNECT");
                     if(i==0)bluetooth();
                     else if(i==1)wifiMenu();
                     else if(i==2)addresses(LinkChoice.USB);
                     else if(i==3)pad.zoneMenu();
                     else if(i==4)pad.edit();
+                    else if(i==5)pad.pickControl();
+                    else if(i==6)pad.createButton();
+                    else if(connected)stop("CONNECT");
                     else {pad.preview=true;label("TEST · EXIT");}
                 });
             }
@@ -194,7 +198,7 @@ public class Pad extends Activity {
     }
     void confirmNetwork(InetAddress addr){
         new AlertDialog.Builder(this).setTitle(addr.getHostAddress()+":26760")
-            .setMessage("Start here, then use this phone IP in the receiver or DSU client. Trust only private networks. The first subscriber can read your controls. Tap the status to stop.")
+            .setMessage("Start here, then use this phone IP in the receiver or DSU client. Trust only private networks. The first subscriber can read your controls. Tap the status and choose Disconnect to stop.")
             .setPositiveButton("Start",(v,w)->{
                 if(!resumed)return;
                 net=new Dsu(addr,(source,msg)->runOnUiThread(()->{
@@ -204,7 +208,7 @@ public class Pad extends Activity {
                         pad.tip("Check the phone address and network, then retry.");
                         return;
                     }
-                    if(!source.online)pad.reset();
+                    pad.reset();
                     label(msg);
                 }));
                 pad.setKeepScreenOn(true);
@@ -230,7 +234,7 @@ public class Pad extends Activity {
             new AlertDialog.Builder(this).setTitle("Choose your Mac or PC")
                 .setItems(names,(d,i)->new AlertDialog.Builder(this)
                     .setTitle("Connect to "+list.get(i).getName()+"?")
-                    .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Tap the status or leave OmniPad to disconnect.")
+                    .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Choose Disconnect in the status menu or leave OmniPad to disconnect.")
                     .setNegativeButton("Cancel",null)
                     .setPositiveButton("Connect",(dialog,which)->{
                         if(resumed && session==null){
@@ -289,6 +293,7 @@ public class Pad extends Activity {
             if(value!=BluetoothProfile.STATE_CONNECTED)return;
             try{
                 if(!hid.sendReport(d,1,new Report().bytes())){stop("SEND FAILED");return;}
+                pad.reset();
                 online=true;
                 pad.setKeepScreenOn(true);
                 pad.removeCallbacks(timeout);
@@ -322,6 +327,8 @@ public class Pad extends Activity {
                 l.gain[i]=prefs.getFloat("gain"+i,1);
             }
             for(int i=0;i<2;i++)l.zones[i]=prefs.getBoolean("zone"+i,false);
+            l.start=prefs.getBoolean("start",false);
+            l.select=prefs.getBoolean("select",false);
             return l.valid()?l:new Layout();
         }
         void save(){
@@ -331,7 +338,7 @@ public class Pad extends Activity {
                     .putFloat("size"+i,layout.size[i]).putFloat("gain"+i,layout.gain[i]);
             }
             for(int i=0;i<2;i++)e.putBoolean("zone"+i,layout.zones[i]);
-            e.apply();
+            e.putBoolean("start",layout.start).putBoolean("select",layout.select).apply();
         }
         void zoneMenu(){
             boolean[] zones=layout.zones.clone();
@@ -343,6 +350,25 @@ public class Pad extends Activity {
                 }).setNegativeButton("Cancel",null).show();
         }
         void tip(String msg){Toast.makeText(Pad.this,msg,Toast.LENGTH_LONG).show();}
+        void pickControl(){
+            ArrayList<String> names=new ArrayList<>();
+            ArrayList<Integer> ids=new ArrayList<>();
+            String[] labels={"Cross / A","Circle / B","Square / X","Triangle / Y","L1","R1","Select","Start","L3","R3","Home","L2","R2","Left stick","Right stick","D-pad"};
+            for(int i=0;i<labels.length;i++)if(layout.visible(i)){names.add(labels[i]);ids.add(i);}
+            new AlertDialog.Builder(Pad.this).setTitle("Size & sensitivity")
+                .setItems(names.toArray(new String[0]),(d,i)->{
+                    layout.selected=1<<ids.get(i);
+                    tune();
+                }).show();
+        }
+        void createButton(){
+            boolean[] enabled={layout.start,layout.select};
+            new AlertDialog.Builder(Pad.this).setTitle("Create or remove buttons")
+                .setMultiChoiceItems(new String[]{"Start","Select"},enabled,(d,i,on)->enabled[i]=on)
+                .setPositiveButton("Edit layout",(d,w)->{
+                    layout.start=enabled[0];layout.select=enabled[1];edit();
+                }).setNegativeButton("Cancel",null).show();
+        }
         void edit(){
             editing=true;group=false;layout.selected=0;invalidate();
             tip("Drag a control. Tap the top centre for size, sensitivity, groups and save.");
@@ -402,7 +428,10 @@ public class Pad extends Activity {
             }
             ScrollView scroll=new ScrollView(Pad.this);scroll.addView(box);
             new AlertDialog.Builder(Pad.this).setTitle("Tune selected controls").setView(scroll)
-                .setPositiveButton("Apply",(d,w)->{if(!layout.valid())tip("Move controls apart before saving.");})
+                .setPositiveButton("Apply",(d,w)->{if(!layout.valid()){
+                        if(!editing)edit();
+                        tip("Move controls apart before saving.");
+                    }else if(!editing){save();layout.selected=0;}})
                 .setNegativeButton("Cancel",(d,w)->{
                     System.arraycopy(oldX,0,layout.x,0,16);
                     System.arraycopy(oldY,0,layout.y,0,16);
@@ -424,6 +453,7 @@ public class Pad extends Activity {
             skin.background(c,getWidth()/scale,getHeight()/scale,editing);
             for(int k=0;k<16;k++){
                 int i=k==0?13:k==1?14:k==15?15:k-2;
+                if(!layout.visible(i))continue;
                 float a=layout.x[i],b=layout.y[i];
                 boolean down=owners.indexOfValue(i)>=0;
                 boolean floating=!editing && layout.stick(i) && layout.zones[i-13];
@@ -475,7 +505,7 @@ public class Pad extends Activity {
             if(action==3||action==1){reset();return true;}
             if(action==6)owners.delete(e.getPointerId(idx));
             if(action==0||action==5){
-                if(!preview && (session==null || !session.online) && (net==null || !net.online))return true;
+
                 if(Math.abs(a-500)<125 && b>=0 && b<96)return true;
                 int i=layout.route(a,b);
                 if(i>=0 && owners.indexOfValue(i)<0){
