@@ -162,4 +162,4 @@ Before stable release test Mac and Windows separately. Verify idle launch, permi
 
 The project website uses Next.js and Three.js. Edit site.jsx for copy, setup steps and links, phone.jsx for the 3D handset, and site.css for responsive styling. The on-screen controller is a rendered preview. It does not pair with a computer.
 
-Use Node.js 22 or newer. Run `npm install` then `npm run build`. site-build.mjs exports a static page and embeds the compiled scripts and styles in index.html. Commit the regenerated index.html alongside changes to the source. GitHub Pages serves the root of main. Keep .nojekyll in place.
+Use Node.js 22 or newer. Run `npm install` then `npm run build`. site-build.mjs exports a static page and embeds styles in index.html and defers omnipad-web.js. Commit both generated files alongside changes to the source. GitHub Pages serves the root of main. Keep .nojekyll in place.

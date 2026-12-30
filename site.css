@@ -38,3 +38,6 @@ aside{padding:5%;background:var(--blue);color:white;border-radius:24px}aside h2{
 /* Keep decorative orbits inside the viewport on narrow phones. */
 html,body{overflow-x:clip}
 @media(max-width:360px){.actions{flex-wrap:wrap;gap:14px}.tabs button{padding:10px}.guide{padding:20px}.guide li{gap:12px}}
+.viewer img.flat{position:absolute}
+.viewer:has(canvas) img.flat{display:none}
+.scene:not(:has(canvas)) .hint{display:none}
