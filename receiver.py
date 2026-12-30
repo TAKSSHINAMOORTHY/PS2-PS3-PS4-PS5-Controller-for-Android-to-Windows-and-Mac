@@ -1,4 +1,4 @@
-"""One PulsePad per receiver. Use only on a private network."""
+"""One OmniPad per receiver. Use only on a private network."""
 import ctypes
 import pathlib
 import secrets
@@ -76,7 +76,7 @@ def main():
         sock.settimeout(.025)
         last=renew=0
         counter=None
-        print('Waiting for PulsePad at',ip)
+        print('Waiting for OmniPad at',ip)
         try:
             while True:
                 now=time.monotonic()

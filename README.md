@@ -1,10 +1,14 @@
-# PulsePad 0.6.0 alpha
+<img src="omnipad.svg" width="80" alt="OmniPad logo"/>
 
-![PulsePad controller design preview](controller.jpg)
+# OmniPad 0.7.0 alpha
 
-Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. PulsePad never types keystrokes or asks for accessibility access.
+![OmniPad controller design preview](controller.jpg)
 
-[PulsePad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.6.0-alpha/PulsePad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.6.0-alpha)
+Previously named PulsePad. Install OmniPad over the existing app to keep saved layouts. The Android application ID remains unchanged.
+
+Use an Android phone as a customizable multitouch joystick for native games, PC ports, controller-aware apps and emulators on Mac or Windows. Play over Bluetooth, Wi-Fi or a USB data cable. All modes transmit controller inputs. OmniPad never types keystrokes or asks for accessibility access.
+
+[OmniPad website](https://taksshinamoorthy.github.io/PS4-Controller/) · [Download the Android APK](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.7.0-alpha/OmniPad.apk) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.7.0-alpha)
 
 | Mode | How it reaches the game | What the computer needs |
 |---|---|---|
@@ -17,7 +21,7 @@ Start with **Bluetooth for RPCS3 and shadPS4**. Direct DSU input in these emulat
 
 ## Controller design
 
-The 0.6 alpha adds a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Layout & sensitivity, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
+The controller features a pearl and graphite shell, recessed directional pad, knurled analog sticks, raised keys and illuminated press feedback. Tap Connect to open the control centre. Choose Offline test to check the controls without pairing. Existing saved layouts remain in place. To try the new default positions, open Layout & sensitivity, tap the top centre and choose Restore default layout. Saving replaces your previous custom positions.
 
 Render.java generates shaded surfaces at build time from height fields, surface normals and directional light. Skin.java composites the resulting bitmaps with Android hardware acceleration. The preview above is a design render, not a device screenshot.
 
@@ -41,7 +45,7 @@ The editor reserves the top-centre menu. If OVERLAP appears, move controls apart
 
 ## Games, ports and other apps
 
-Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Apps with only keyboard or touch input cannot use PulsePad directly. This app does not inject controls into other Android apps on the same phone.
+Select a gamepad input device in the target app. Generic HID works only where the OS and app accept the controller. On Windows, try the optional virtual Xbox receiver for XInput-only games. For a port running through a compatibility layer, check that the layer forwards controllers. Apps with only keyboard or touch input cannot use OmniPad directly. This app does not inject controls into other Android apps on the same phone.
 
 For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use the optional **sdl_mapping.py** helper. Obtain the actual 32-character SDL joystick GUID from the host's joystick diagnostics. Run `python3 sdl_mapping.py YOUR_GUID` and import the printed line using the game's supported SDL mapping mechanism. The helper assumes report-order buttons, hat 0 and axes LX LY RX RY LT RT. If the host reorders axes, pass the observed indices, for example `--axes 0 1 3 4 2 5`. It prints text only and never edits system settings. See [SDL gamepad mappings](https://wiki.libsdl.org/SDL3/SDL_AddGamepadMapping).
 
@@ -56,21 +60,21 @@ For an SDL port that lists the Bluetooth joystick without a gamepad mapping, use
 
 ## Compatibility
 
-Use Android 9 or newer with the Bluetooth HID Device profile. Manufacturers can omit this profile. Both computers receive the same standards-based gamepad report. PulsePad does not guess the OS from the computer name, impersonate Sony hardware or advertise XInput. Games that require XInput or a specific controller may ignore it. RPCS3 and shadPS4 are intended targets. Physical compatibility and latency are unverified.
+Use Android 9 or newer with the Bluetooth HID Device profile. Manufacturers can omit this profile. Both computers receive the same standards-based gamepad report. OmniPad does not guess the OS from the computer name, impersonate Sony hardware or advertise XInput. Games that require XInput or a specific controller may ignore it. RPCS3 and shadPS4 are intended targets. Physical compatibility and latency are unverified.
 
 Use a data-capable USB cable. Wired mode uses networking over USB, not a native USB HID descriptor. If the computer does not expose a tether network interface, choose Wi-Fi or Bluetooth. In particular, do not assume Android USB tethering works on your Mac.
 
 ## Bluetooth setup
 
 1. Pair your computer and phone through their normal Bluetooth settings. Confirm the matching code on both. Existing pairings can be reused.
-2. Open PulsePad and tap CONNECT → Bluetooth HID. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
+2. Open OmniPad and tap CONNECT → Bluetooth HID. On Android 12 or later allow Nearby devices. Choose the paired computer. Registration begins only after selection.
 3. Wait for BT ONLINE before pressing controls. If setup takes over 15 seconds, the app releases the profile. Check Bluetooth and retry. A paired phone alone does not establish a gamepad link.
 4. On Windows open joy.cpl and inspect Properties. On Mac check System Settings → Game Controllers if available, then test the emulator's input panel. In RPCS3 try Pads → Player 1 → SDL. In shadPS4 check the controller list. Select the phone or generic gamepad if detected. Assign gamepad controls if necessary. Avoid keyboard handlers.
 5. Tap the connection status to disconnect. Switching apps or locking stops the session. Returning requires a fresh selection.
 
 ## Wi-Fi and wired setup
 
-Choose one connection below. The Android phone hosts the DSU server in every mode. Controller packets travel locally. PulsePad does not turn on sharing or change network settings.
+Choose one connection below. The Android phone hosts the DSU server in every mode. Controller packets travel locally. OmniPad does not turn on sharing or change network settings.
 
 ### Same Wi-Fi
 
@@ -78,7 +82,7 @@ Connect both devices to the same private router. Tap **CONNECT → Wi-Fi & hotsp
 
 ### Android phone hotspot
 
-1. Enable a password-protected hotspot in Android settings. Connect the Mac or Windows PC to that hotspot before opening PulsePad. No external router is needed. The computer may use mobile data for other traffic.
+1. Enable a password-protected hotspot in Android settings. Connect the Mac or Windows PC to that hotspot before opening OmniPad. No external router is needed. The computer may use mobile data for other traffic.
 2. Tap **CONNECT → Wi-Fi & hotspot → Phone hotspot**. Match the phone address with the computer’s Wi-Fi gateway. On Windows run `ipconfig` and check Default Gateway under Wi-Fi. On macOS check Router under Wi-Fi details → TCP/IP.
 3. If Android hides the hotspot interface, choose **Enter hotspot gateway manually** and type that IPv4 address without a port. Interface names vary across phones. The list uses name hints only. A device that blocks local hotspot traffic may require shared Wi-Fi instead.
 
@@ -95,7 +99,7 @@ Enable Android USB tethering with a data cable. Verify the computer has a tether
 
 ## Optional desktop receiver
 
-Download and extract the source for this release. Run commands from that directory. Replace 192.168.1.25 with the IP shown on your phone. Start PulsePad first. Stop the receiver with Ctrl+C.
+Download and extract the source for this release. Run commands from that directory. Replace 192.168.1.25 with the IP shown on your phone. Start OmniPad first. Stop the receiver with Ctrl+C.
 
 ### Windows
 
@@ -117,11 +121,11 @@ The receiver requests fresh input every second and releases controls after about
 
 ## Normal phone use
 
-Launch is idle. PulsePad never turns Bluetooth on or off, changes the phone name, unpairs devices, starts at boot, runs a background service or changes tethering settings. The Android Internet permission enables local UDP networking. There is no cloud service. Pairing and permission grants remain in Android unless you remove them. Display orientation and screen wake requests are scoped to the activity.
+Launch is idle. OmniPad never turns Bluetooth on or off, changes the phone name, unpairs devices, starts at boot, runs a background service or changes tethering settings. The Android Internet permission enables local UDP networking. There is no cloud service. Pairing and permission grants remain in Android unless you remove them. Display orientation and screen wake requests are scoped to the activity.
 
 Android temporarily disables its HID Host service during HID Device registration, including setup. Bluetooth input accessories connected to the phone can be interrupted and may need reconnection afterwards. See [Android BluetoothHidDevice](https://developer.android.com/reference/android/bluetooth/BluetoothHidDevice#registerApp(android.bluetooth.BluetoothHidDeviceAppSdpSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,android.bluetooth.BluetoothHidDeviceAppQosSettings,java.util.concurrent.Executor,android.bluetooth.BluetoothHidDevice.Callback)).
 
-When the activity pauses or loses focus, PulsePad clears touch state, attempts a neutral report, disconnects the gamepad profile and unregisters. Interrupted links may prevent delivery of the last report. Android controls final cleanup if the process dies.
+When the activity pauses or loses focus, OmniPad clears touch state, attempts a neutral report, disconnects the gamepad profile and unregisters. Interrupted links may prevent delivery of the last report. Android controls final cleanup if the process dies.
 
 ## Controls and protocol
 
@@ -149,7 +153,7 @@ When the activity pauses or loses focus, PulsePad clears touch state, attempts a
 
 Run `bash test.sh` with Python 3 and a JDK. Tests cover neutral state, dead zones, rejected bad checksums and all 2,048 digital button combinations across varied hats and triggers. They do not verify live network transport, drivers or emulator recognition.
 
-Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs PulsePad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
+Use JDK 17, Android platform 35, build-tools 35.0.0, OpenSSL and zip. Set ANDROID_HOME if necessary. Run bash build.sh from this directory. The script signs OmniPad.apk and verifies it. Preserve the parent directory's pulse.p12 and .pulse-sign privately for updates. Never publish them.
 
 Before stable release test Mac and Windows separately. Verify idle launch, permission denial, canceled selection, timeout, two sticks plus buttons, trigger ranges, switching apps while holding a button, screen lock, Bluetooth loss and reconnection. Check normal phone accessories afterwards. Measure end-to-end latency with high-speed video of touch and host response across repeated trials.
 

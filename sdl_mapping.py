@@ -9,7 +9,7 @@ def mapping(guid, axes):
         raise ValueError('Supply six distinct non-negative joystick axis indices')
     buttons='a b x y leftshoulder rightshoulder back start leftstick rightstick guide'.split()
     sticks='leftx lefty rightx righty lefttrigger righttrigger'.split()
-    parts=[guid.lower(),'PulsePad']
+    parts=[guid.lower(),'OmniPad']
     parts.extend(f'{name}:b{i}' for i,name in enumerate(buttons))
     parts.extend(f'{name}:a{i}' for name,i in zip(sticks,axes))
     parts.extend(f'dp{name}:h0.{mask}' for name,mask in zip(('up','right','down','left'),(1,2,4,8)))

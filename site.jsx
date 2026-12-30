@@ -3,10 +3,10 @@ import {useState} from 'react'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller'
-const release=repo+'/releases/tag/v0.6.0-alpha'
-const apk=repo+'/releases/download/v0.6.0-alpha/PulsePad.apk'
+const release=repo+'/releases/tag/v0.7.0-alpha'
+const apk=repo+'/releases/download/v0.7.0-alpha/OmniPad.apk'
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select the paired computer. Keep PulsePad open.','When BT ONLINE appears, select the gamepad in your game or emulator.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select the paired computer. Keep OmniPad open.','When BT ONLINE appears, select the gamepad in your game or emulator.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
  ['Wi-Fi','Shared Wi-Fi','DSU · UDP 26760','Connect the phone and computer to the same trusted Wi-Fi network.','Tap Connect → Wi-Fi & hotspot → Same Wi-Fi. Select the phone’s Wi-Fi address and tap Start.','Enter the displayed phone IP in your DSU client or receiver. Wait for DSU ONLINE.','Use a private network. Guest networks may block local traffic. DSU is unencrypted and the first subscriber can read your inputs.'],
  ['Hotspot','Phone hotspot','DSU · UDP 26760','Enable a password-protected Android hotspot and join it from your computer.','Tap Connect → Wi-Fi & hotspot → Phone hotspot. Select the gateway address or enter it manually.','Tap Start and use the displayed address in the DSU client or receiver.','No router needed. Other computer traffic may use your mobile data. Some phones limit hotspot connections to local services.'],
  ['USB','USB tethering','DSU · UDP 26760','Plug in a data cable and enable USB tethering on Android. Check that your computer sees a network adapter.','Tap Connect → USB tethering. Choose the phone’s tether interface and tap Start.','Connect your DSU client or receiver to the displayed phone address.','The cable carries network data. This mode requires compatible tethering support, which may be unavailable on macOS. Disable sharing when finished.']
@@ -15,23 +15,23 @@ const faq=[
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
- ['What happens when I close the app?', 'Leaving PulsePad or locking your phone stops the session. Layouts stay on the phone. PulsePad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
+ ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
 function Icon({name}){
  const paths={pad:'M3 12h8M7 8v8m9-3h.05M20 9h.05',arrow:'M5 19 19 5M6 5h13v13',download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3',zones:'M9 5a7 7 0 1 0 0 14ZM15 5a7 7 0 1 1 0 14Z',tune:'M3 6h4m4 0h10M3 18h10m4 0h4M8 3v6m8 6v6',cursor:'M3 3l7 17 2-8 8-2Z'}
  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name==='pad'?3:1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
-function Brand(){return <a className="brand" href="#top"><i><Icon name="pad"/></i>PulsePad</a>}
+function Brand(){return <a className="brand" href="#top"><img src="OMNI_LOGO_URI" width="39" height="39" alt=""/>OmniPad</a>}
 export default function Site(){
  const [mode,select]=useState(0)
  const [,title,protocol,...steps]=modes[mode]
  return <>
- <Head><title>PulsePad — Android gamepad for Mac &amp; Windows</title><meta name="description" content="Turn your Android phone into a customizable controller. Connect with Bluetooth, Wi-Fi, phone hotspot or USB tethering. Download the PulsePad alpha."/></Head>
+ <Head><link rel="icon" href="OMNI_LOGO_URI"/><title>OmniPad — Android gamepad for Mac &amp; Windows</title><meta name="description" content="Turn your Android phone into a customizable controller. Connect with Bluetooth, Wi-Fi, phone hotspot or USB tethering. Download the OmniPad alpha."/></Head>
  <header id="top"><nav><Brand/><div className="links"><a href="#controls">Controls</a><a href="#connect">Setup</a><a href="#faq">FAQ</a></div><a className="source" href={repo}>GitHub <Icon name="arrow"/></a></nav></header>
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.6.0 ALPHA</a>
+ <a className="version" href={release}><b/> V0.7.0 ALPHA</a>
  <h1>Your phone.<br/><em>Your gamepad.</em></h1>
  <p>Turn your Android phone into a controller for games, ports and emulators on Mac and Windows.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>
@@ -60,7 +60,7 @@ export default function Site(){
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
- <aside><h2>Help test PulsePad.</h2><p>I’m building PulsePad independently. If something breaks, tell me your phone model, computer OS, connection mode and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
+ <aside><h2>Help test OmniPad.</h2><p>I’m building OmniPad independently. If something breaks, tell me your phone model, computer OS, connection mode and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
  </main>
  <footer><Brand/><span>Built by <a href="https://github.com/TAKSSHINAMOORTHY">Taksshinamoorthy V T</a></span><a href={release}>Release notes <Icon name="arrow"/></a></footer>
  </>

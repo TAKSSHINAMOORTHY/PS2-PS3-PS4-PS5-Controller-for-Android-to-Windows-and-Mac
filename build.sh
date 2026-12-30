@@ -10,7 +10,12 @@ javac --release 8 -d build/render Render.java Layout.java Report.java
 java -Djava.awt.headless=true -cp build/render dev.tak.pulsepad.Render
 javac --release 8 -cp "$jar" -d "$classes" Pad.java Skin.java LinkChoice.java Layout.java Report.java Dsu.java
 d8 --min-api 28 --lib "$jar" --output build "$classes"/dev/tak/pulsepad/*.class
-aapt2 link -A build/art -I "$jar" --manifest AndroidManifest.xml -o build/app.apk
+mkdir -p build/res/{drawable,mipmap-anydpi-v26,values}
+cp omni_mark.xml build/res/drawable/
+cp omni_icon.xml build/res/mipmap-anydpi-v26/
+cp omni_colors.xml build/res/values/
+aapt2 compile --dir build/res -o build/icons.zip
+aapt2 link build/icons.zip -A build/art -I "$jar" --manifest AndroidManifest.xml -o build/app.apk
 (cd build; zip -q app.apk classes.dex)
 zipalign -f 4 build/app.apk build/aligned.apk
 umask 077
@@ -19,7 +24,7 @@ if [ ! -e ../.pulse-sign ]; then
 fi
 export PASS=$(cat ../.pulse-sign)
 if [ ! -e ../pulse.p12 ]; then
- keytool -genkeypair -alias pulse -keystore ../pulse.p12 -storepass:env PASS -keyalg RSA -keysize 3072 -validity 10000 -dname CN=PulsePad
+ keytool -genkeypair -alias pulse -keystore ../pulse.p12 -storepass:env PASS -keyalg RSA -keysize 3072 -validity 10000 -dname CN=OmniPad
 fi
-apksigner sign --ks ../pulse.p12 --ks-pass env:PASS --out PulsePad.apk build/aligned.apk
-apksigner verify --verbose PulsePad.apk
+apksigner sign --ks ../pulse.p12 --ks-pass env:PASS --out OmniPad.apk build/aligned.apk
+apksigner verify --verbose OmniPad.apk

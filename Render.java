@@ -177,7 +177,7 @@ public class Render {
         g.translate(-135,-258);
         for(int i:new int[]{92,908})shape(g,i,76,30,2,2,new Color(0x090d14));
         shape(g,500,51,117,41,23,new Color(0x090d14));
-        text(g,"P U L S E P A D",500,35,14,Color.WHITE);
+        text(g,"O M N I P A D",500,35,14,Color.WHITE);
         text(g,"CONNECT   +",500,65,17,new Color(0x67eaff));
         g.dispose();
         BufferedImage cover=new BufferedImage(2000,960,BufferedImage.TYPE_INT_RGB);

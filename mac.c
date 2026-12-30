@@ -6,7 +6,7 @@ int start(const unsigned char *bytes, int size){
     CFMutableDictionaryRef props=CFDictionaryCreateMutable(NULL,0,&kCFTypeDictionaryKeyCallBacks,&kCFTypeDictionaryValueCallBacks);
     CFDataRef data=CFDataCreate(NULL,bytes,size);
     CFDictionarySetValue(props,CFSTR(kIOHIDReportDescriptorKey),data);
-    CFDictionarySetValue(props,CFSTR(kIOHIDProductKey),CFSTR("PulsePad"));
+    CFDictionarySetValue(props,CFSTR(kIOHIDProductKey),CFSTR("OmniPad"));
     CFDictionarySetValue(props,CFSTR(kIOHIDTransportKey),CFSTR("Virtual"));
     pad=IOHIDUserDeviceCreateWithProperties(NULL,props,0); if(pad){ IOHIDUserDeviceSetDispatchQueue(pad,dispatch_queue_create("pulse", NULL)); IOHIDUserDeviceActivate(pad); }
     CFRelease(data);

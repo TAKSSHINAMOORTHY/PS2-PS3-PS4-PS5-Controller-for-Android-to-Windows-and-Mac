@@ -89,7 +89,12 @@ public class Pad extends Activity {
         String[] options={"Bluetooth HID","Wi-Fi & hotspot","USB tethering","Floating sticks","Layout & sensitivity","Offline test"};
         String[] info={"Pair directly","Local DSU network","Data cable + DSU","Left and right zones","Move, resize and tune","Try your controls"};
         TextView heading=new TextView(this);
-        heading.setText("PULSEPAD    /    CONTROL CENTRE");
+        android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
+        logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
+        heading.setCompoundDrawables(logo,null,null,null);
+        heading.setCompoundDrawablePadding(gap/2);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setText("OMNIPAD    /    CONTROL CENTRE");
         heading.setTextSize(14);heading.setTextColor(0xff75e4ff);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
@@ -225,7 +230,7 @@ public class Pad extends Activity {
             new AlertDialog.Builder(this).setTitle("Choose your Mac or PC")
                 .setItems(names,(d,i)->new AlertDialog.Builder(this)
                     .setTitle("Connect to "+list.get(i).getName()+"?")
-                    .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Tap the status or leave PulsePad to disconnect.")
+                    .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Tap the status or leave OmniPad to disconnect.")
                     .setNegativeButton("Cancel",null)
                     .setPositiveButton("Connect",(dialog,which)->{
                         if(resumed && session==null){
@@ -256,7 +261,7 @@ public class Pad extends Activity {
             if(session!=this){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings(
-                "PulsePad","Wireless gamepad","PulsePad",BluetoothHidDevice.SUBCLASS2_GAMEPAD,Report.descriptor());
+                "OmniPad","Wireless gamepad","OmniPad",BluetoothHidDevice.SUBCLASS2_GAMEPAD,Report.descriptor());
             try{
                 if(hid.registerApp(info,null,null,getMainExecutor(),this))return;
             }catch(RuntimeException ignored){}
@@ -430,7 +435,7 @@ public class Pad extends Activity {
                 c.restore();
             }
             brush.setColor(0xff090d14);c.drawRoundRect(383,10,617,92,23,23,brush);
-            title(c,editing?(group?"GROUP · "+Integer.bitCount(layout.selected):"EDIT LAYOUT"):"P U L S E P A D",500,35,14,0xffffffff);
+            title(c,editing?(group?"GROUP · "+Integer.bitCount(layout.selected):"EDIT LAYOUT"):"O M N I P A D",500,35,14,0xffffffff);
             boolean invalid=editing&&!layout.valid();
             String value=editing?(invalid?"OVERLAP":"EDIT MENU"):status;
             title(c,value+("CONNECT".equals(value)?"   +":"  ▾"),500,65,17,invalid?0xffff818a:0xff67eaff);
