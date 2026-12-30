@@ -9,7 +9,7 @@ const home='https://taksshinamoorthy.github.io/PS4-Controller/'
 const setupCmd='mkdir -p "$HOME/.omnipad" && curl -fsSL https://taksshinamoorthy.github.io/PS4-Controller/omnipad-map.sh -o "$HOME/.omnipad/omnipad-map.sh" && sh "$HOME/.omnipad/omnipad-map.sh"'
 const scriptUrl=home+'omnipad-map.sh'
 const pageTitle='OmniPad – Android Gamepad for Mac & Windows | Download APK'
-const description='Download OmniPad by Taksshinamoorthy V T. Turn your Android phone into a gamepad for Mac and Windows using Bluetooth, Wi-Fi, hotspot or USB tethering.'
+const description='Download OmniPad v0.11.0-alpha by Taksshinamoorthy V T. Turn your Android phone into a universal DualShock 4-layout Bluetooth gamepad for Mac and Windows, with a zero-install ~/.omnipad/ SDL mapping helper.'
 const app={
  '@context':'https://schema.org','@type':'MobileApplication','@id':home+'#app',
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
@@ -32,7 +32,7 @@ const faq=[
  ['Will it work with my game?', 'Start with Bluetooth for games and emulators that accept generic controllers. RPCS3 and shadPS4 are intended targets. For Windows games that require XInput, try the optional receiver with a compatible virtual bus. Individual games, ports and device combinations remain unverified.'],
  ['Do I need the receiver?', 'Bluetooth works directly on compatible devices. Wi-Fi, hotspot and USB tethering require an emulator that accepts DSU button data or the optional desktop receiver. The experimental Mac receiver failed to create a virtual controller in testing. On Mac, try Bluetooth or native DSU first.'],
  ['How do I customize the controls?', 'SELECT and START are visible by default. Open Connect → Move buttons to drag controls, Sensitivity to tune one control, or Create button to toggle Start and Select. Choose Edit menu → Save layout to keep changes.'],
- ['Why does PCSX2 say "No generic bindings were generated for device SDL-0"?', 'Android’s BluetoothHidDevice API does not let apps advertise Sony’s VID/PID (054C:09CC), so SDL treats the phone as a generic joystick until its 32-char GUID is added once to PCSX2’s game_controller_db.txt. Open Connect → DS4 bindings or DS4 SDL / PCSX2 map in OmniPad to copy the DualShock 4 mapping line or [Pad1] bindings. Once added, PCSX2 Automatic Mapping binds every DualShock 4 control automatically.'],
+ ['Why does PCSX2 or another SDL app not auto-map the phone?', 'Android’s BluetoothHidDevice API does not let apps advertise Sony’s VID/PID (054C:09CC). Run the highlighted zero-install shell command in the Setup section to save a universal DualShock 4 mapping strictly inside ~/.omnipad/ (gamecontrollerdb.txt and env.sh) — no Python, libraries, or changes to PCSX2, RPCS3, or any game are needed.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
  ['What happens when I close the app?', 'Leaving OmniPad or locking your phone stops the session. Layouts stay on the phone. OmniPad does not change Bluetooth or hotspot settings. Turn off sharing yourself when finished.']
 ]
@@ -102,10 +102,16 @@ export default function Site(){
  <noscript><p>For all four connection methods, see the <a href={repo+'#wi-fi-and-wired-setup'}>setup instructions on GitHub</a>.</p></noscript>
  <div className="tabs">{modes.map(([m],i)=><button key={m} aria-pressed={mode===i} onClick={()=>select(i)}>{m}</button>)}</div>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#optional-desktop-receiver'}>Receiver guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
- <div className="cmdbox">
-  <div><small>UNIVERSAL SDL MAPPING HELPER (ZERO INSTALLS · ~/.OMNIPAD)</small><a href={scriptUrl}>View omnipad-map.sh <Icon name="arrow"/></a></div>
+ <div className="cmdbox highlight">
+  <div><span className="stepbadge">★ RECOMMENDED · ZERO INSTALLS · UNIVERSAL</span><a href={scriptUrl}>View omnipad-map.sh <Icon name="arrow"/></a></div>
+  <h3>Save your universal DualShock 4 SDL mapping locally</h3>
+  <p className="cmdlead">Run this one command in Terminal on macOS or Linux. It uses only built-in <code>sh</code> — no Python, Homebrew, or extra libraries required — and never modifies PCSX2, RPCS3, shadPS4, or any game.</p>
   <div className="cmdrow"><code>{setupCmd}</code><button type="button" onClick={copyCmd}>{copied?'Copied':'Copy'}</button></div>
-  <p>Pure built-in shell script — no Python, libraries, or packages required. Saves strictly inside <code>~/.omnipad/</code> (<code>gamecontrollerdb.txt</code> and <code>env.sh</code>) and never modifies PCSX2, RPCS3, shadPS4, shell dotfiles, or any game app.</p>
+  <ul className="cmdfacts">
+   <li><b>Saved in ~/.omnipad/</b> — keeps <code>omnipad-map.sh</code>, <code>gamecontrollerdb.txt</code> and <code>env.sh</code> in one local folder.</li>
+   <li><b>Works with any SDL app</b> — source <code>~/.omnipad/env.sh</code> or import <code>gamecontrollerdb.txt</code> without touching app configs.</li>
+   <li><b>Safe &amp; reversible</b> — creates a <code>.bak</code> backup before updating and never edits shell dotfiles.</li>
+  </ul>
  </div>
  </section>
  <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
