@@ -1,14 +1,16 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo">
 
-# OmniPad 0.12.0 · Android Bluetooth gamepad
+# OmniPad · PS4-style controller for Android
 
-Turn an Android phone into a Bluetooth HID controller for compatible games, ports and emulators on Mac and Windows. OmniPad sends joystick reports directly from the phone. It needs no internet permission, account, desktop receiver or keyboard bindings.
+Use your Android phone as a wireless Bluetooth HID gamepad for compatible games, ports and emulators on Mac and Windows. OmniPad sends joystick reports directly from the phone. It needs no internet permission, account, desktop receiver or keyboard bindings.
 
-[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS4-Controller/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller/releases/tag/v0.12.0)
+[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS4-Controller-for-Android/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS4-Controller-for-Android/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller-for-Android/releases/tag/v0.12.0)
 
 ![OmniPad landscape gamepad with dual analog sticks, triggers and D-pad](controller.jpg)
 
 ## Bluetooth setup
+
+OmniPad gives you a PS4-style touchscreen layout for PC and Mac. It sends standard joystick input to your computer. It does not connect to PlayStation consoles or control games running on the phone.
 
 1. Install the signed APK on Android 9 or later. Install over an earlier OmniPad build signed with the same key to retain layouts. Your phone must support the Bluetooth HID Device profile.
 2. Pair the computer in Android Bluetooth settings. Confirm the pairing code on both devices.

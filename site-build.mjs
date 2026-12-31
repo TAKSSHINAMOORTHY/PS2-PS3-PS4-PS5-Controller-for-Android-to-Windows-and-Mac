@@ -10,7 +10,7 @@ const read=path=>fs.readFileSync('out'+path,'utf8')
 html=html.replace(/<link[^>]*href="(\/_next\/[^"]+\.css)"[^>]*>/g,(tag,path)=>tag.includes('stylesheet')?'<style>'+read(path)+'</style>':'')
 let scripts=""
 html=html.replace(/<script[^>]*src="(\/_next\/[^"]+)"[^>]*><\/script>/g,(tag,path)=>{if(!tag.includes('noModule'))scripts+=read(path)+'\n;\n';return ''})
-html=html.replace('</body>','<script defer src="/PS4-Controller/omnipad-web.js"></script></body>').replace('<html>','<html lang="en">')
+html=html.replace('</body>','<script defer src="/PS4-Controller-for-Android/omnipad-web.js"></script></body>').replace('<html>','<html lang="en">')
 html=html.replaceAll("OMNI_LOGO_URI","data:image/svg+xml;base64,"+fs.readFileSync("omnipad.svg").toString("base64"))
 fs.writeFileSync('index.html',html)
 const notices=['next/license.md','react/LICENSE','react-dom/LICENSE','three/LICENSE','scheduler/LICENSE']
