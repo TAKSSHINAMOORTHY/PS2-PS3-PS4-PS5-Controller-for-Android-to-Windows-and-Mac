@@ -1,12 +1,12 @@
 import Head from 'next/head'
 import Phone from './phone'
 
-const repo='https://github.com/TAKSSHINAMOORTHY/PS4-Controller-for-Android'
+const repo='https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac'
 const release=repo+'/releases/tag/v0.12.0'
 const apk=repo+'/releases/download/v0.12.0/OmniPad.apk'
-const home='https://taksshinamoorthy.github.io/PS4-Controller-for-Android/'
-const pageTitle='OmniPad – PS4-Style Bluetooth Controller for Android | PC & Mac'
-const description='Use your Android phone as a wireless gamepad for Windows PC, Mac and emulators. Download the free OmniPad APK and customize a PS4-style controller layout.'
+const home='https://taksshinamoorthy.github.io/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/'
+const pageTitle='OmniPad – Android Bluetooth Controller for Windows & Mac'
+const description='Use your Android phone as a PS2 controller for PCSX2 on Mac or Windows. Get the free Bluetooth gamepad APK and check PS3, PS4 and PS5 game compatibility.'
 const app={
  '@context':'https://schema.org','@type':'MobileApplication','@id':home+'#app',
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
@@ -18,10 +18,11 @@ const app={
  featureList:['Bluetooth HID gamepad','Floating stick zones','Adjustable analog sticks','Custom button layouts']
 }
 const modes=[
- ['Bluetooth','Direct Bluetooth','No desktop receiver','Pair your Android phone with your computer in Bluetooth settings.','Tap Connect → Bluetooth HID and select the paired computer. Keep OmniPad open.','When BT ONLINE appears, select the gamepad in your game or emulator.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
+ ['Bluetooth','Direct Bluetooth','No desktop receiver','On Windows, open Bluetooth settings and choose Add device. On Mac, open System Settings → Bluetooth. Pair your Android phone and confirm the code on both screens.','Tap Connect → Bluetooth HID and select the paired computer. Keep OmniPad open.','When BT ONLINE appears, select the gamepad in your game or emulator.','Requires Bluetooth HID Device support on the phone and generic gamepad support on the computer. Bluetooth keyboards paired to your phone may pause during play.'],
 ]
 const faq=[
  ['How do I use my Android phone as a controller for PC?', 'Pair the phone with Windows in Bluetooth settings. In OmniPad, choose Connect → Bluetooth HID and select the PC. Once BT ONLINE appears, open your game and choose the phone in its controller settings.'],
+ ['Is OmniPad a universal controller for PS2, PS3, PS4 and PS5?', 'You can reuse the same Android layout across compatible Windows and Mac games. Each game or emulator must accept generic HID input. OmniPad does not connect directly to PlayStation consoles.'],
  ['Can I use OmniPad as a PS4 controller for Android?', 'OmniPad puts a PS4-style controller on your Android screen for playing computer games. It sends generic Bluetooth gamepad input to your computer. It does not pair with a PS4 console or control other Android apps.'],
  ['How do I use my phone as a joystick for PCSX2 on Mac?', 'Connect before opening PCSX2. In controller settings, enable SDL and map the phone to Controller Port 1. Move each stick and press each trigger separately to confirm the axes, then save the profile.'],
  ['Is there a free Bluetooth gamepad APK without a PC server?', 'Yes. Download OmniPad for Android 9 or later. The phone needs Bluetooth HID Device support, and the game must accept a generic controller. No account or server is required.'],
@@ -67,7 +68,7 @@ export default function Site(){
  <div className="intro">
  <a className="version" href={release}><b/> V0.12.0</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
- <p>Turn your Android phone into a Bluetooth gamepad for PC and Mac. Play with a PS4-style layout you can customize.</p>
+ <p>Use your Android phone as a Bluetooth controller for Windows and Mac. Play PS2 games in PCSX2 with a layout you can customize.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>
  <small>Android 9+ <span>·</span> Free <span>·</span> No account</small>
  </div>
@@ -88,10 +89,22 @@ export default function Site(){
  ].map(([icon,t,p])=><article key={t}><Icon name={icon}/><h3>{t}</h3><p>{p}</p></article>)}</div>
  </section>
  <section className="section" id="connect">
- <div className="kicker">02 / SETUP</div><h2>Pair your phone with a PC or Mac.</h2>
+ <div className="kicker">02 / SETUP</div><h2>Connect Android to Windows or Mac.</h2>
  <div className="guide" aria-live="polite"><div><small>{protocol}</small><h3>{title}</h3><p>{steps[3]}</p><a href={repo+'#bluetooth-setup'}>Bluetooth guide <Icon name="arrow"/></a></div><ol>{steps.slice(0,3).map((s,i)=><li key={s}><b>0{i+1}</b>{s}</li>)}</ol></div>
  </section>
- <section id="faq" className="section faq"><div><div className="kicker">03 / FAQ</div><h2>Before you play.</h2></div>
+ <section id="compatibility" className="section faq">
+ <div><div className="kicker">03 / COMPATIBILITY</div><h2>One layout for four generations.</h2></div>
+ <div>
+ <h3>PS2 controller for Android to Windows and Mac</h3>
+ <p>Pair over Bluetooth before starting PCSX2. Select your phone under controller settings, assign Port 1 and save your bindings. We confirmed God of War I gameplay on a Mac with an iQOO 11. Windows is untested.</p>
+ <h3>PS3 games with RPCS3</h3>
+ <p>If your phone appears in the gamepad list, map the buttons and sticks for Player 1. Games requiring motion controls may need another controller. RPCS3 support is unverified.</p>
+ <h3>PS4 games and shadPS4</h3>
+ <p>Use the PS4-style touch layout with computer games that recognize a generic joystick. We have not verified shadPS4 compatibility.</p>
+ <h3>PS5 games on PC</h3>
+ <p>For a PC release, check whether it accepts a generic Bluetooth gamepad. OmniPad does not emulate a DualSense, adaptive triggers or a touchpad. PS5 game compatibility is untested.</p>
+ </div></section>
+ <section id="faq" className="section faq"><div><div className="kicker">04 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
  <aside><h2>Help test OmniPad.</h2><p>I’m Taksshinamoorthy V T, the independent developer behind OmniPad. If something breaks, tell me your phone model, computer OS, and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
  </main>

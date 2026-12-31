@@ -1,14 +1,30 @@
 <img src="omnipad.svg" width="80" alt="OmniPad logo">
 
-# OmniPad · PS4-style controller for Android
+# OmniPad · Android Bluetooth controller for Windows and Mac
 
 Use your Android phone as a wireless Bluetooth HID gamepad for compatible games, ports and emulators on Mac and Windows. OmniPad sends joystick reports directly from the phone. It needs no internet permission, account, desktop receiver or keyboard bindings.
 
-[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS4-Controller-for-Android/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS4-Controller-for-Android/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS4-Controller-for-Android/releases/tag/v0.12.0)
+[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/tag/v0.12.0)
 
 ![OmniPad landscape gamepad with dual analog sticks, triggers and D-pad](controller.jpg)
 
+## PS2, PS3, PS4 and PS5 game compatibility
+
+Use one Android touchscreen layout across compatible Windows and Mac games. OmniPad is a generic Bluetooth HID gamepad. Compatibility depends on the computer game or emulator.
+
+| Games | How to use OmniPad | Test status |
+| --- | --- | --- |
+| PS2 · PCSX2 | Map the phone to Controller Port 1 and save the profile. | God of War I confirmed on Mac with an iQOO 11. Windows untested. |
+| PS3 · RPCS3 | Select the phone for Player 1 if listed. Motion input is unavailable. | Unverified |
+| PS4 · shadPS4 | Check for a generic gamepad in controller settings. | Unverified |
+| PS5 titles released on PC | Check the PC version for generic controller support. DualSense-specific features are unavailable. | Unverified |
+
 ## Bluetooth setup
+
+**Android to Windows** — Open Bluetooth settings on the PC, select Add device and pair the phone. Games that require XInput may ignore a generic HID controller.
+
+**Android to Mac** — Open System Settings → Bluetooth and pair the phone. If an emulator needs manual mapping, select the phone as the gamepad and save the profile.
+
 
 OmniPad gives you a PS4-style touchscreen layout for PC and Mac. It sends standard joystick input to your computer. It does not connect to PlayStation consoles or control games running on the phone.
 
