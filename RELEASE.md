@@ -1,7 +1,10 @@
-OmniPad 0.12.0 turns an Android 9+ phone into a Bluetooth HID gamepad. This release removes Wi-Fi, hotspot and USB connections and drops the Android internet permission.
+## OmniPad 0.13.2
 
-Pair your computer, open CONNECT → Bluetooth HID and wait for BT ONLINE before launching the game. Keep OmniPad open. Save your gamepad bindings once in each compatible game.
+Install **OmniPad.apk** on Android 9 or later with Bluetooth HID Device support. You can update over the previous signed build to keep your layouts.
 
-Includes customizable multitouch controls, floating sticks, adjustable sensitivity, analog triggers and local haptics. Fixes the analog axis range and adds Mac SDL mapping helpers. God of War I gameplay was confirmed during Bluetooth testing with PCSX2 on an iQOO 11. Compatibility depends on Bluetooth HID and generic gamepad support.
+- Choose **Connect → Auto Mapping** for the new 14-button DualShock 4-style layout and binding guide. **Standard mapping** restores the generic layout.
+- Select a binding in your emulator, then tap **Send** on the phone. **Send All** cycles through 25 inputs for testing. It cannot install a mapping in the emulator.
+- **OmniPad.ini** is an optional PCSX2 profile for the tested iQOO 11 layout on macOS. Copy it to the PCSX2 inputprofiles folder and select it for the game. Back up any existing file of the same name first.
+- Mac launcher helpers in the source archive handle versioned PCSX2 bundles. No game files, BIOS or desktop receiver are included.
 
-Install OmniPad.apk over the previous signed build to keep your layouts.
+All 25 phone controls and releases were recorded over Bluetooth on macOS. The bindings were saved in PCSX2 2.8.2. SDL3 did not automatically identify this phone as a mapped gamepad. Gameplay with this exact profile and Windows compatibility remain unverified.

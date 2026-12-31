@@ -1,8 +1,7 @@
 import ctypes as c,glob,time,os
 import sys
 from pathlib import Path
-if '--verify' in sys.argv:
-    os.environ['SDL_GAMECONTROLLERCONFIG']=Path('build/omnipad-sdl.txt').read_text().strip()
+Path('build').mkdir(exist_ok=True)
 s=c.CDLL(glob.glob('/Applications/God of War I.app/Contents/Resources/PCSX*/Contents/Frameworks/libSDL2*.dylib')[0])
 s.SDL_JoystickNameForIndex.restype=c.c_char_p
 s.SDL_SetHint(b"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS",b"1")
@@ -22,12 +21,17 @@ ids=[i for i in range(s.SDL_NumJoysticks()) if s.SDL_JoystickNumAxes(c.c_void_p(
 if len(ids)!=1:sys.exit('Expected one six-axis pad. Keep OmniPad on BT ONLINE and disconnect other controllers.')
 i=ids[0]
 j=c.c_void_p(s.SDL_JoystickOpen(i))
+guid=bytes(s.SDL_JoystickGetDeviceGUID(i)).hex()
+ds4=s.SDL_JoystickNumButtons(j)==14 and s.SDL_JoystickNumHats(j)==1
 if '--verify' in sys.argv:
-    line=Path('build/omnipad-sdl.txt').read_text().strip()
-    guid=bytes(s.SDL_JoystickGetDeviceGUID(i)).hex()
-    if i!=0 or not line.startswith(guid+','):
-        sys.exit('Connect only your calibrated OmniPad as the first controller.')
-    if not s.SDL_IsGameController(i):
+    prior=Path('build/omnipad-sdl.txt')
+    if i!=0:sys.exit('Connect only OmniPad as the first controller.')
+    if ds4:
+        line=mapping(guid,[0,1,2,5,3,4],True)
+    elif prior.exists() and prior.read_text().startswith(guid+','):
+        line=prior.read_text().strip()
+    else:sys.exit('Use Auto Mapping or calibrate the standard layout.')
+    if s.SDL_GameControllerAddMapping(line.encode())<0 or not s.SDL_IsGameController(i):
         sys.exit('SDL could not load the saved mapping.')
     s.SDL_GameControllerOpen.restype=c.c_void_p
     controller=c.c_void_p(s.SDL_GameControllerOpen(i))
@@ -42,6 +46,7 @@ if '--verify' in sys.argv:
         elif pressed:break
         time.sleep(.008)
     else:sys.exit('Cross was not received. Keep OmniPad in BT ONLINE.')
+    Path('build/active-sdl.txt').write_text(line+'\n')
     print('Cross received and released.')
     s.SDL_Quit()
     sys.exit(0)
@@ -71,20 +76,20 @@ for name in [] if axes else ['left stick RIGHT','left stick DOWN','right stick R
         if time.monotonic()>end+5:sys.exit('Control did not return to rest')
         time.sleep(.02)
 guid=bytes(s.SDL_JoystickGetDeviceGUID(i)).hex()
-line=mapping(guid,axes)
+line=mapping(guid,axes,ds4)
 assert s.SDL_GameControllerAddMapping(line.encode())>=0 and s.SDL_IsGameController(i)
 print('Tap the centre Home button first, then all buttons and roll the D-pad within 45 seconds')
 mask=hat=0
 end=time.monotonic()+45
 while time.monotonic()<end:
     read()
-    for b in range(11):
-        if s.SDL_JoystickGetButton(j,b):mask|=1<<b
+    for b in ([1,2,0,3,4,5,8,9,10,11,12] if ds4 else range(11)):
+        if s.SDL_JoystickGetButton(j,b):mask|=1<<([1,2,0,3,4,5,8,9,10,11,12].index(b) if ds4 else b)
     if s.SDL_JoystickNumHats(j):hat|=s.SDL_JoystickGetHat(j,0)
     if mask==2047 and hat==15:break
     time.sleep(.01)
 print('Buttons detected:',[b for b in range(11) if mask>>b&1],'D-pad mask:',hat)
 if mask&1023!=1023 or hat!=15:sys.exit('Incomplete button test')
 if mask!=2047:print('Home unverified')
-Path('build/omnipad-sdl.txt').write_text(line+'\n')
+Path('build/ds4-sdl.txt' if ds4 else 'build/omnipad-sdl.txt').write_text(line+'\n')
 print('Saved verified SDL mapping',line)

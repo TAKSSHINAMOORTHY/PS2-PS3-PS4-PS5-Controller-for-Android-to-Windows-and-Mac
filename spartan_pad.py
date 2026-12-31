@@ -22,10 +22,13 @@ print('SDL3 devices',[(ids[i],s.SDL_GetJoystickNameForID(ids[i])) for i in range
 if n.value!=1:sys.exit('Connect only OmniPad over Bluetooth.')
 device=ids[0]
 guid=bytes(s.SDL_GetJoystickGUIDForID(device)).hex()
-prior=(root/'build/omnipad-sdl.txt').read_text().strip()
-if not (s.SDL_GetJoystickNameForID(device)==b'iQOO 11' or prior.startswith(guid+',')):
-    sys.exit('Unexpected device')
-line=mapping(guid,[0,1,3,4,2,5])
+s.SDL_OpenJoystick.restype=c.c_void_p
+joy=c.c_void_p(s.SDL_OpenJoystick(device))
+if not joy or s.SDL_GetNumJoystickAxes(joy)!=6 or s.SDL_GetNumJoystickHats(joy)!=1:
+    sys.exit('Expected OmniPad with six axes and a D-pad.')
+buttons=s.SDL_GetNumJoystickButtons(joy)
+if buttons not in (14,16):sys.exit('Unexpected joystick profile')
+line=mapping(guid,[0,1,2,5,3,4],True) if buttons==14 else mapping(guid,[0,1,3,4,2,5])
 assert s.SDL_AddGamepadMapping(line.encode())>=0
 pad=c.c_void_p(s.SDL_OpenGamepad(device))
 if not pad:sys.exit('SDL3 could not open the controller')

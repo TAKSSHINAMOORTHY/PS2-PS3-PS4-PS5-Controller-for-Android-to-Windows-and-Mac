@@ -14,12 +14,48 @@ public class Pad extends Activity {
     SurfacePad pad;
     BluetoothAdapter adapter;
     Session session;
+    boolean ds4, guideRequested, guide, sending;
+    int bindingIndex;
+    boolean sequence, complete;
+    void pulse(){
+        if(!guide || session==null || !session.online)return;
+        sending=true;
+        update(Report.binding(bindingIndex));
+        if(guide)pad.postDelayed(releaseBinding,sequence?260:400);
+    }
+    final Runnable advance=()->{if(sequence)pulse();};
+    void cancelSequence(){
+        pad.removeCallbacks(advance);
+        pad.removeCallbacks(releaseBinding);
+        sequence=complete=sending=false;
+        pad.reset();
+    }
+    final Runnable releaseBinding=()->{
+        if(!guide || !sending)return;
+        sending=false;
+        update(new Report());
+        if(!guide)return;
+        if(bindingIndex<Report.BINDINGS.length-1){
+            bindingIndex++;
+            if(sequence)pad.postDelayed(advance,180);
+        }else if(sequence){
+            complete=true;
+            sequence=false;
+            bindingIndex=0;
+        }
+        pad.invalidate();
+    };
+    void closeGuide(){
+        guide=guideRequested=false;
+        cancelSequence();
+    }
     byte[] state=new Report().bytes();
     String status="CONNECT";
     boolean resumed, permissionGranted;
 
     public void onCreate(Bundle b){
         super.onCreate(b);
+        ds4=getPreferences(0).getBoolean("ds4",false);
         pad=new SurfacePad();
         setContentView(pad);
         BluetoothManager manager=getSystemService(BluetoothManager.class);
@@ -50,21 +86,21 @@ public class Pad extends Activity {
         Session s=session;
         if(s==null || !s.online)return;
         try{
-            if(s.hid.sendReport(s.target,1,data))return;
+            if(s.hid.sendReport(s.target,1,Report.wire(data,ds4)))return;
         }catch(RuntimeException ignored){}
         stop("SEND FAILED");
     }
     void stop(String message){
         Session s=session;
         session=null;
+        closeGuide();
         pad.setKeepScreenOn(false);
-        pad.reset();
         label(message);
         if(s==null)return;
         pad.removeCallbacks(s.timeout);
         if(s.hid==null)return;
         if(s.online){
-            try{s.hid.sendReport(s.target,1,new Report().bytes());}catch(RuntimeException ignored){}
+            try{s.hid.sendReport(s.target,1,Report.wire(new Report().bytes(),ds4));}catch(RuntimeException ignored){}
         }
         try{s.hid.disconnect(s.target);}catch(RuntimeException ignored){}
         try{s.hid.unregisterApp();}catch(RuntimeException ignored){}
@@ -83,8 +119,8 @@ public class Pad extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         int gap=(int)(16*dp);
         column.setPadding(gap,gap,gap,gap);
-        String[] options={"Bluetooth HID","Floating sticks","Layout & sensitivity","Offline test"};
-        String[] info={"Pair directly","Left and right zones","Move, resize and tune","Try your controls"};
+        String[] options={"Bluetooth HID","Floating sticks","Layout & sensitivity","Offline test","Auto Mapping","Standard mapping"};
+        String[] info={ds4?"DualShock 4 layout":"Generic gamepad","Left and right zones","Move, resize and tune","Try your controls","DualShock 4 layout","Restore generic HID"};
         TextView heading=new TextView(this);
         android.graphics.drawable.Drawable logo=getPackageManager().getApplicationIcon(getApplicationInfo());
         logo.setBounds(0,0,(int)(32*dp),(int)(32*dp));
@@ -96,7 +132,7 @@ public class Pad extends Activity {
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setPadding(gap/2,0,0,gap/2);
         column.addView(heading);
-        for(int row=0;row<2;row++){
+        for(int row=0;row<3;row++){
             LinearLayout band=new LinearLayout(this);
             column.addView(band);
             for(int col=0;col<2;col++){
@@ -122,9 +158,15 @@ public class Pad extends Activity {
                 item.setFocusable(true);
                 item.setOnClickListener(v->{
                     card.dismiss();
+                    guideRequested=i==4;
                     if(i==0)bluetooth();
                     else if(i==1)pad.zoneMenu();
                     else if(i==2)pad.edit();
+                    else if(i>=4){
+                        ds4=i==4;
+                        getPreferences(0).edit().putBoolean("ds4",ds4).apply();
+                        bluetooth();
+                    }
                     else {pad.preview=true;label("TEST · EXIT");}
                 });
             }
@@ -154,7 +196,7 @@ public class Pad extends Activity {
             }
             String[] names=new String[list.size()];
             for(int i=0;i<names.length;i++)names[i]=list.get(i).getName()+"  "+list.get(i).getAddress();
-            new AlertDialog.Builder(this).setTitle("Choose your Mac or PC")
+            new AlertDialog.Builder(this).setTitle(ds4?"Auto Mapping · DualShock 4 layout":"Choose your Mac or PC")
                 .setItems(names,(d,i)->new AlertDialog.Builder(this)
                     .setTitle("Connect to "+list.get(i).getName()+"?")
                     .setMessage("Bluetooth keyboards and mice paired to this phone may pause during controller mode. Tap the status or leave OmniPad to disconnect.")
@@ -188,7 +230,7 @@ public class Pad extends Activity {
             if(session!=this){adapter.closeProfileProxy(profile,proxy);return;}
             hid=(BluetoothHidDevice)proxy;
             BluetoothHidDeviceAppSdpSettings info=new BluetoothHidDeviceAppSdpSettings(
-                "OmniPad","Wireless gamepad","OmniPad",BluetoothHidDevice.SUBCLASS2_GAMEPAD,Report.descriptor());
+                ds4?"DUALSHOCK 4 Wireless Controller (OmniPad)":"OmniPad","Wireless gamepad","OmniPad",BluetoothHidDevice.SUBCLASS2_GAMEPAD,Report.descriptor(ds4));
             try{
                 if(hid.registerApp(info,null,null,getMainExecutor(),this))return;
             }catch(RuntimeException ignored){}
@@ -215,17 +257,19 @@ public class Pad extends Activity {
             if(value==BluetoothProfile.STATE_DISCONNECTED){stop("CONNECT");return;}
             if(value!=BluetoothProfile.STATE_CONNECTED)return;
             try{
-                if(!hid.sendReport(d,1,new Report().bytes())){stop("SEND FAILED");return;}
+                if(!hid.sendReport(d,1,Report.wire(new Report().bytes(),ds4))){stop("SEND FAILED");return;}
                 online=true;
                 pad.setKeepScreenOn(true);
                 pad.removeCallbacks(timeout);
-                label("BT ONLINE");
+                bindingIndex=0;
+                guide=ds4 && guideRequested;
+                label(ds4?"DS4 ONLINE":"BT ONLINE");
             }catch(RuntimeException e){stop("BT FAILED");}
         }
         public void onGetReport(BluetoothDevice d,byte type,byte id,int size){
             if(session!=this || !target.equals(d))return;
             try{
-                if(type==1 && id==1)hid.replyReport(d,type,id,state);
+                if(type==1 && id==1)hid.replyReport(d,type,id,Report.wire(state,ds4));
                 else hid.reportError(d,(byte)2);
             }catch(RuntimeException e){stop("BT FAILED");}
         }
@@ -347,6 +391,28 @@ public class Pad extends Activity {
             if(scale<=0)return;
             ox=(getWidth()-1000*scale)/2;oy=(getHeight()-480*scale)/2;
             c.translate(ox,oy);c.scale(scale,scale);
+            if(guide){
+                brush.setColor(0xff172232);
+                c.drawRoundRect(60,30,940,450,27,27,brush);
+                title(c,"DUALSHOCK 4   /   BINDING GUIDE",500,73,19,0xff74ebff);
+                title(c,sequence?"Sending controller inputs…":complete?"25 inputs sent. Check the receiver.":"Send All tests inputs. Bind individual fields with Send.",500,122,23,Color.WHITE);
+                title(c,Report.BINDINGS[bindingIndex],500,190,42,Color.WHITE);
+                title(c,(bindingIndex+1)+" / "+Report.BINDINGS.length+"    ·    Send advances to the next field",500,237,18,0xffb8cadd);
+                String[] labels={"Previous",sending?"Sending…":"Send","Next"};
+                for(int i=0;i<3;i++){
+                    if(sequence)break;
+                    float x=105+i*270;
+                    brush.setColor(i==1?0xff65e2ff:0xff32455d);
+                    c.drawRoundRect(x,275,x+250,348,17,17,brush);
+                    title(c,labels[i],x+125,311,23,i==1?0xff112335:Color.WHITE);
+                }
+                brush.setColor(sequence?0xffad3245:0xff65e2ff);
+                c.drawRoundRect(365,365,635,435,18,18,brush);
+                title(c,sequence?"Stop":"Send All",500,400,23,sequence?Color.WHITE:0xff112335);
+                title(c,"Disconnect",225,400,21,0xfff7bdbe);
+                title(c,"Finish & play",775,400,21,0xff74ebff);
+                return;
+            }
             byte[] s=state;
             skin.background(c,getWidth()/scale,getHeight()/scale,editing);
             for(int k=0;k<16;k++){
@@ -371,6 +437,28 @@ public class Pad extends Activity {
         public boolean onTouchEvent(MotionEvent e){
             int action=e.getActionMasked(),idx=e.getActionIndex();
             float a=(e.getX(idx)-ox)/scale,b=(e.getY(idx)-oy)/scale;
+            if(guide){
+                if(action!=MotionEvent.ACTION_DOWN)return true;
+                if(b>=365 && b<=435){
+                    if(Math.abs(a-225)<130)stop("CONNECT");
+                    else if(Math.abs(a-775)<130)closeGuide();
+                    else if(Math.abs(a-500)<=135 && (sequence || !sending)){
+                        boolean start=!sequence;
+                        cancelSequence();
+                        bindingIndex=0;
+                        if(start && guide){sequence=true;pulse();}
+                        invalidate();
+                    }
+                }else if(!sequence && !sending && b>=275 && b<=348 && a>=105 && a<=895 && (a-105)%270<=250){
+                    complete=false;
+                    int key=(int)((a-105)/270);
+                    if(key==1 && session!=null && session.online){
+                        pulse();
+                    }else if(key!=1)bindingIndex=Math.floorMod(bindingIndex+key-1,Report.BINDINGS.length);
+                    invalidate();
+                }
+                return true;
+            }
             if(action==0 && Math.abs(a-500)<125 && b>=0 && b<96){
                 drag=false;
                 if(editing)editMenu();

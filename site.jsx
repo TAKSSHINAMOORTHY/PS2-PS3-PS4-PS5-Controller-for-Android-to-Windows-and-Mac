@@ -2,8 +2,8 @@ import Head from 'next/head'
 import Phone from './phone'
 
 const repo='https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac'
-const release=repo+'/releases/tag/v0.12.0'
-const apk=repo+'/releases/download/v0.12.0/OmniPad.apk'
+const release=repo+'/releases/tag/v0.13.2'
+const apk=repo+'/releases/download/v0.13.2/OmniPad.apk'
 const home='https://taksshinamoorthy.github.io/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/'
 const pageTitle='OmniPad – Android Bluetooth Controller for Windows & Mac'
 const description='Use your Android phone as a PS2 controller for PCSX2 on Mac or Windows. Get the free Bluetooth gamepad APK and check PS3, PS4 and PS5 game compatibility.'
@@ -12,7 +12,7 @@ const app={
  name:'OmniPad',alternateName:'PulsePad',url:home,description,
  author:{'@type':'Person',name:'Taksshinamoorthy V T',url:'https://github.com/TAKSSHINAMOORTHY'},
  operatingSystem:'Android 9 or later',applicationCategory:'UtilitiesApplication',
- softwareVersion:'0.12.0',downloadUrl:apk,installUrl:release,
+ softwareVersion:'0.13.2',downloadUrl:apk,installUrl:release,
  image:home+'controller.jpg',isAccessibleForFree:true,
  offers:{'@type':'Offer',price:'0',priceCurrency:'USD',url:release},
  featureList:['Bluetooth HID gamepad','Floating stick zones','Adjustable analog sticks','Custom button layouts']
@@ -24,7 +24,7 @@ const faq=[
  ['How do I use my Android phone as a controller for PC?', 'Pair the phone with Windows in Bluetooth settings. In OmniPad, choose Connect → Bluetooth HID and select the PC. Once BT ONLINE appears, open your game and choose the phone in its controller settings.'],
  ['Is OmniPad a universal controller for PS2, PS3, PS4 and PS5?', 'You can reuse the same Android layout across compatible Windows and Mac games. Each game or emulator must accept generic HID input. OmniPad does not connect directly to PlayStation consoles.'],
  ['Can I use OmniPad as a PS4 controller for Android?', 'OmniPad puts a PS4-style controller on your Android screen for playing computer games. It sends generic Bluetooth gamepad input to your computer. It does not pair with a PS4 console or control other Android apps.'],
- ['How do I use my phone as a joystick for PCSX2 on Mac?', 'Connect before opening PCSX2. In controller settings, enable SDL and map the phone to Controller Port 1. Move each stick and press each trigger separately to confirm the axes, then save the profile.'],
+ ['How do I use my phone as a joystick for PCSX2 on Mac?', 'Choose Connect → Auto Mapping in OmniPad. In PCSX2, enable SDL and open Controller Port 1. Select each binding and tap Send on the phone. Save the profile. Send All is an input test.'],
  ['Is there a free Bluetooth gamepad APK without a PC server?', 'Yes. Download OmniPad for Android 9 or later. The phone needs Bluetooth HID Device support, and the game must accept a generic controller. No account or server is required.'],
  ['Do I need a desktop app?', 'OmniPad pairs directly as a Bluetooth HID gamepad. Some games need a controller profile. The optional Mac launchers load mappings for specific installations.'],
  ['Which games work with OmniPad?', 'We verified God of War I gameplay in PCSX2 on a Mac with an iQOO 11. Look for generic gamepad support in your game. Windows games that require XInput may ignore the controller.'],
@@ -66,7 +66,7 @@ export default function Site(){
  <main>
  <section className="hero">
  <div className="intro">
- <a className="version" href={release}><b/> V0.12.0</a>
+ <a className="version" href={release}><b/> V0.13.2</a>
  <h1>OmniPad<br/><em>for Android.</em></h1>
  <p>Use your Android phone as a Bluetooth controller for Windows and Mac. Play PS2 games in PCSX2 with a layout you can customize.</p>
  <div className="actions"><a className="download" href={apk}><Icon name="download"/>Download APK</a><a href="#connect">Setup guide <span>↓</span></a></div>

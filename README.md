@@ -4,7 +4,7 @@
 
 Use your Android phone as a wireless Bluetooth HID gamepad for compatible games, ports and emulators on Mac and Windows. OmniPad sends joystick reports directly from the phone. It needs no internet permission, account, desktop receiver or keyboard bindings.
 
-[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/download/v0.12.0/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/tag/v0.12.0)
+[Download OmniPad.apk](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/download/v0.13.2/OmniPad.apk) · [Website and setup guide](https://taksshinamoorthy.github.io/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/) · [Release notes](https://github.com/TAKSSHINAMOORTHY/PS2-PS3-PS4-PS5-Controller-for-Android-to-Windows-and-Mac/releases/tag/v0.13.2)
 
 ![OmniPad landscape gamepad with dual analog sticks, triggers and D-pad](controller.jpg)
 
@@ -34,6 +34,32 @@ OmniPad gives you a PS4-style touchscreen layout for PC and Mac. It sends standa
 4. Keep the phone unlocked with OmniPad in front. Start the game and select the phone as a gamepad. Save the controller bindings in your game. Some games only scan at launch.
 5. Tap **BT ONLINE**, lock the phone or leave OmniPad to stop sending input. Bluetooth peripherals connected to the phone may pause during play.
 
+## PCSX2 binding guide
+
+Pair the phone first. Choose **Connect → Auto Mapping** and select the computer. This selects a DualShock 4-style HID layout. The device may still appear under your phone name. If the computer keeps the old layout, remove only that pairing and pair the phone again.
+
+1. Enable SDL input in PCSX2 and open **Controller Port 1 → DualShock 2 → Bindings**.
+2. Select the Cross field, then tap **Send** in OmniPad. Select the next matching PCSX2 field before each Send. Use Previous or Next to retry or skip an input.
+3. Tap **Finish & play** and save the profile in PCSX2. Keep OmniPad in front. Use **Standard mapping** to return to generic mode.
+
+**Send All** tests 25 inputs with a short release between each. Run it with games closed. If PCSX2 reports “No generic bindings”, use individual fields or the profile below. Android cannot install an SDL mapping over Bluetooth.
+
+### Optional PCSX2 profile for macOS
+
+Download [OmniPad.ini](OmniPad.ini) and quit PCSX2. Back up any file of the same name before copying it into `~/Library/Application Support/PCSX2/inputprofiles/`. Reopen PCSX2 and select OmniPad under Game Properties → Summary → Input Profile. The profile assumes SDL-0 and the iQOO 11 axis order. Other phones may require manual binding.
+
+| Phone | PCSX2 2.8.2 display |
+| --- | --- |
+| Square, Cross, Circle, Triangle | Buttons 1–4 |
+| L1, R1, L2, R2 | Buttons 5–8 |
+| Share, Options, L3, R3 | Buttons 9–12 |
+| Home | Button 13, PS2 Analog mode |
+| D-pad | Hat 1 |
+| Left stick X/Y | Axes 1 and 2 |
+| Right stick X/Y | Axes 3 and 6 |
+
+The profile uses digital trigger buttons. PCSX2 displays numbers starting at 1 while its saved file uses indices starting at 0. All 25 inputs returned to neutral during the Mac test. The profile was saved and checked in 2.8.2. The earlier gameplay check used 2.2.0.
+
 ## Controls
 
 - Use both analog sticks, an eight-way D-pad, four face buttons, L1/R1, L3/R3, Share, Options and Home together. Press L2 or R2 for full input and slide down to reduce it.
@@ -45,13 +71,12 @@ OmniPad gives you a PS4-style touchscreen layout for PC and Mac. It sends standa
 
 God of War I gameplay was verified on an iQOO 11 with PCSX2 2.2.0 on macOS over Bluetooth. SpartanPort’s SDL3 library detected Cross. Other devices, game versions and Windows configurations may differ. Games requiring XInput or a specific branded controller may not accept generic HID.
 
-For games with built-in joystick support, pair directly and configure the game. For SDL games, use **sdl_mapping.py** with the actual joystick GUID and axis order. Our Mac reported LX, LY, RX, RY, L2 and R2 at indices 0, 1, 3, 4, 2 and 5.
+The optional Mac helpers assume an existing /Applications/God of War I.app bundle with one versioned PCSX2 app. They are unnecessary for normal Bluetooth play.
 
-Optional scripts for these Mac installations require Python 3 with x86_64 support. Extract the source archive and run these commands from its folder. Connect only OmniPad and keep the terminal open.
-
-- Run `bash Check-Bluetooth.command` once and follow the prompts to save your mapping. This uses the SDL library bundled in /Applications/God of War I.app.
-- Quit PCSX2, then run `bash Play-God-of-War.command`. Press and release Cross to start. The launcher temporarily loads a gamepad-only Pad 1 profile and restores your settings on normal exit. If interrupted, check build/Pad1.before.
-- For the iQOO 11, close SpartanPort and run `bash Play-SpartanPort.command` with /Applications/SpartanPort.app installed. Press Cross to launch with the SDL3 mapping.
+- `bash Start-God-of-War.command` opens the installed ISO directly with the bundled emulator. It skips the wrapper that may overwrite settings.
+- `bash Repair-God-of-War.command` is only for the matching legacy wrapper that reports “PCSX2 app missing” after upgrading to 2.8.2. It checks the original script checksum, backs it up under build/backups, then replaces the launch script inside the app. Use Start instead if you prefer to leave the app bundle unchanged.
+- `bash Check-Bluetooth.command` uses x86_64 Python 3. On SDL3 it monitors an iQOO 11 in the 14-button layout for four minutes. On older SDL2 bundles it walks through calibration. The legacy Play-God-of-War command uses a temporary Port 1 profile on SDL2 and the direct launcher on SDL3.
+- `bash Play-SpartanPort.command` uses the SDL3 library in /Applications/SpartanPort.app. Connect only OmniPad and press Cross when prompted.
 
 These scripts use your existing installations. Games, system firmware and emulators are not included.
 
