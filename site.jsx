@@ -27,7 +27,7 @@ const faq=[
  ['How do I use my phone as a joystick for PCSX2 on Mac?', 'Connect before opening PCSX2. In controller settings, enable SDL and map the phone to Controller Port 1. Move each stick and press each trigger separately to confirm the axes, then save the profile.'],
  ['Is there a free Bluetooth gamepad APK without a PC server?', 'Yes. Download OmniPad for Android 9 or later. The phone needs Bluetooth HID Device support, and the game must accept a generic controller. No account or server is required.'],
  ['Do I need a desktop app?', 'OmniPad pairs directly as a Bluetooth HID gamepad. Some games need a controller profile. The optional Mac launchers load mappings for specific installations.'],
- ['Which games work with OmniPad?', 'We tested God of War I in PCSX2 on a Mac with an iQOO 11. Look for generic gamepad support in your game. Windows games that require XInput may ignore the controller.'],
+ ['Which games work with OmniPad?', 'We verified God of War I gameplay in PCSX2 on a Mac with an iQOO 11. Look for generic gamepad support in your game. Windows games that require XInput may ignore the controller.'],
  ['How do I disconnect?', 'Tap BT ONLINE, leave the app or lock the phone. Your layout stays on the phone.'],
  ['How do I install the OmniPad APK?', 'Download OmniPad.apk from this site or the GitHub release by TAKSSHINAMOORTHY. Open the file on Android 9 or later. If you already have PulsePad from this project, install the update over it to keep your layouts.'],
  ['Can I try the controls offline?', 'Yes. Open Connect → Offline test to check your layout without sending inputs. Tap Test · Exit to leave.'],
@@ -96,17 +96,17 @@ export default function Site(){
  <div><div className="kicker">03 / COMPATIBILITY</div><h2>One layout for four generations.</h2></div>
  <div>
  <h3>PS2 controller for Android to Windows and Mac</h3>
- <p>Pair over Bluetooth before starting PCSX2. Select your phone under controller settings, assign Port 1 and save your bindings. We confirmed God of War I gameplay on a Mac with an iQOO 11. Windows is untested.</p>
+ <p>Pair over Bluetooth before starting PCSX2. Select your phone under controller settings, assign Port 1 and save your bindings. <strong>Verified on Mac</strong> with God of War I and an iQOO 11. Windows verification is pending.</p>
  <h3>PS3 games with RPCS3</h3>
  <p>If your phone appears in the gamepad list, map the buttons and sticks for Player 1. Games requiring motion controls may need another controller. RPCS3 support is unverified.</p>
  <h3>PS4 games and shadPS4</h3>
  <p>Use the PS4-style touch layout with computer games that recognize a generic joystick. We have not verified shadPS4 compatibility.</p>
  <h3>PS5 games on PC</h3>
- <p>For a PC release, check whether it accepts a generic Bluetooth gamepad. OmniPad does not emulate a DualSense, adaptive triggers or a touchpad. PS5 game compatibility is untested.</p>
+ <p>For a PC release, check whether it accepts a generic Bluetooth gamepad. OmniPad does not emulate a DualSense, adaptive triggers or a touchpad. PS5 game compatibility is unverified.</p>
  </div></section>
  <section id="faq" className="section faq"><div><div className="kicker">04 / FAQ</div><h2>Before you play.</h2></div>
  <div>{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
- <aside><h2>Help test OmniPad.</h2><p>I’m Taksshinamoorthy V T, the independent developer behind OmniPad. If something breaks, tell me your phone model, computer OS, and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
+ <aside><h2>Share your setup.</h2><p>I’m Taksshinamoorthy V T, the independent developer behind OmniPad. If something breaks, tell me your phone model, computer OS, and game.</p><a href={repo+'/issues/new'}>Report an issue <Icon name="arrow"/></a></aside>
  </main>
  <footer><Brand/><span>Built by <a href="https://github.com/TAKSSHINAMOORTHY">Taksshinamoorthy V T</a></span><a href={release}>Release notes <Icon name="arrow"/></a></footer>
  </>

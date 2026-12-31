@@ -12,9 +12,9 @@ Use your Android phone as a wireless Bluetooth HID gamepad for compatible games,
 
 Use one Android touchscreen layout across compatible Windows and Mac games. OmniPad is a generic Bluetooth HID gamepad. Compatibility depends on the computer game or emulator.
 
-| Games | How to use OmniPad | Test status |
+| Games | How to use OmniPad | Verification status |
 | --- | --- | --- |
-| PS2 · PCSX2 | Map the phone to Controller Port 1 and save the profile. | God of War I confirmed on Mac with an iQOO 11. Windows untested. |
+| PS2 · PCSX2 | Map the phone to Controller Port 1 and save the profile. | **Verified on Mac** with God of War I and an iQOO 11. Windows verification pending. |
 | PS3 · RPCS3 | Select the phone for Player 1 if listed. Motion input is unavailable. | Unverified |
 | PS4 · shadPS4 | Check for a generic gamepad in controller settings. | Unverified |
 | PS5 titles released on PC | Check the PC version for generic controller support. DualSense-specific features are unavailable. | Unverified |
@@ -43,15 +43,15 @@ OmniPad gives you a PS4-style touchscreen layout for PC and Mac. It sends standa
 
 ## Compatibility and Mac launchers
 
-God of War I gameplay was confirmed on an iQOO 11 with PCSX2 2.2.0 on macOS during Bluetooth testing. SpartanPort’s SDL3 library detected Cross. Other devices, game versions and Windows configurations may differ. Games requiring XInput or a specific branded controller may not accept generic HID.
+God of War I gameplay was verified on an iQOO 11 with PCSX2 2.2.0 on macOS over Bluetooth. SpartanPort’s SDL3 library detected Cross. Other devices, game versions and Windows configurations may differ. Games requiring XInput or a specific branded controller may not accept generic HID.
 
 For games with built-in joystick support, pair directly and configure the game. For SDL games, use **sdl_mapping.py** with the actual joystick GUID and axis order. Our Mac reported LX, LY, RX, RY, L2 and R2 at indices 0, 1, 3, 4, 2 and 5.
 
-Optional scripts for the tested Mac installations require Python 3 with x86_64 support. Extract the source archive and run these commands from its folder. Connect only OmniPad and keep the terminal open.
+Optional scripts for these Mac installations require Python 3 with x86_64 support. Extract the source archive and run these commands from its folder. Connect only OmniPad and keep the terminal open.
 
 - Run `bash Check-Bluetooth.command` once and follow the prompts to save your mapping. This uses the SDL library bundled in /Applications/God of War I.app.
 - Quit PCSX2, then run `bash Play-God-of-War.command`. Press and release Cross to start. The launcher temporarily loads a gamepad-only Pad 1 profile and restores your settings on normal exit. If interrupted, check build/Pad1.before.
-- For the tested iQOO 11, close SpartanPort and run `bash Play-SpartanPort.command` with /Applications/SpartanPort.app installed. Press Cross to launch with the SDL3 mapping.
+- For the iQOO 11, close SpartanPort and run `bash Play-SpartanPort.command` with /Applications/SpartanPort.app installed. Press Cross to launch with the SDL3 mapping.
 
 These scripts use your existing installations. Games, system firmware and emulators are not included.
 
